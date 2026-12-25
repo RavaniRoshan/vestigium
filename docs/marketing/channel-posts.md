@@ -168,6 +168,22 @@ The complete, publish-ready article is in [`docs/marketing/devto-blog-post.md`](
 
 **Front matter included:** `published: false`, description, tags `githubactions, devops, rust, tutorial`. Publish manually after reviewing links and current release checksum. It includes the full demo transcript, diff, verification gates, limitations and pilot CTA.
 
+**Public preview (already rendered on the Vestigium site):** https://ravaniroshan.github.io/vestigium/blog/exit-0-isnt-proof.html
+
+**Publish to dev.to when an API key is available:**
+
+```bash
+DEVTO_API_KEY=<your dev.to API key> bash scripts/post-devto.sh
+```
+
+Check the payload first without sending:
+
+```bash
+bash scripts/post-devto.sh --dry-run
+```
+
+dev.to posting was **not executed** in this environment: no `DEVTO_API_KEY` was set and the local Chrome profile was not signed in to dev.to.
+
 ## 6. LinkedIn
 
 **Post:**

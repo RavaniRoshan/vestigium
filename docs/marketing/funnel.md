@@ -43,7 +43,7 @@ Priority is for a solo founder, zero paid budget, and a product that needs trust
 | P0 | **Direct outreach: 10 hand-picked platform/build engineers or consultants** | Beachhead | Free 15-minute look at one failing runner migration; no pitch deck | Email/DM templates in `docs/marketing/outreach.md` | Manual; no messages sent yet |
 | P1 | **Hacker News / Show HN** | Broad developer/startup audience | Honest build story: evidence-first CLI, refuses fake confidence | `docs/marketing/channel-posts.md` Show HN draft → repo | Manual post from Roshan’s account |
 | P1 | **Reddit r/githubactions, r/devops, r/rust** | High-intent practitioners | Practical `ubuntu-22.04 → 26.04` post; separate angle per community; follow each subreddit’s self-promo rules | Drafts in `channel-posts.md` | Manual posts; stagger across days, answer comments |
-| P1 | **dev.to / Hashnode / personal blog** | Search and long-form learners | Tutorial: “Exit 0 isn’t proof: debugging a GitHub Actions ubuntu-22.04 → ubuntu-26.04 migration” | Full publish-ready article in `docs/marketing/devto-blog-post.md` | Manual publish |
+| P1 | **dev.to / Hashnode / personal blog** | Search and long-form learners | Tutorial: “Exit 0 isn’t proof: debugging a GitHub Actions ubuntu-22.04 → ubuntu-26.04 migration” | Full publish-ready article in `docs/marketing/devto-blog-post.md`; rendered on our site at `https://ravaniroshan.github.io/vestigium/blog/exit-0-isnt-proof.html` | dev.to publish requires `DEVTO_API_KEY` or a logged-in browser session (not available here); manual publish |
 | P1 | **LinkedIn** | Platform leads, SRE managers, consultants | Short lesson + reviewable report + pilot CTA | LinkedIn draft → landing/pilot page | Manual post |
 | P2 | **Lobsters / X / Bluesky / Mastodon** | Developer curiosity | Short terminal/diff thread | Drafts in `channel-posts.md` | Manual |
 | P2 | **Newsletters & podcasts** | Curated practitioners | Short pitch: “local CLI that separates suspects from confirmed repairs in CI migrations” | Pitch email in `channel-posts.md` | Manual; only relevant shows |
@@ -109,6 +109,9 @@ Use only measured numbers from GitHub, email/DMs, and pilot records.
 - [x] Enable GitHub Pages and verify URL: https://ravaniroshan.github.io/vestigium/ (HTTP 200, showcase report HTTP 200).
 - [x] Rebuild package after README changes, verify checksums, create GitHub Release v0.1.0: https://github.com/RavaniRoshan/vestigium/releases/tag/v0.1.0
 - [x] Set repo description, homepage (https://ravaniroshan.github.io/vestigium/) and 8 topics (github-actions, rust, cli, devops, ci-cd, ubuntu, migration, software-supply-chain).
-- [ ] Post to external channels (manual; requires Roshan’s accounts).
+- [x] Landing page rebuilt using `docs/design.md` (warm cream / ink / orange CTA / weight-400 display / JetBrains Mono / hairline depth / product-only pastel timeline); responsive and accessibility checks passed at 1440, 768 and 390 px.
+- [x] Full dev.to article published as an offline page on our own site: https://ravaniroshan.github.io/vestigium/blog/exit-0-isnt-proof.html
+- [ ] Post to dev.to (blocked here: no `DEVTO_API_KEY`, no logged-in dev.to browser session). Use `DEVTO_API_KEY=<key> bash scripts/post-devto.sh`; dry-run verified.
+- [ ] Post to external social channels (manual; requires Roshan’s accounts).
 - [ ] Send outreach messages (manual).
 - [ ] Conduct customer interviews and record actual timings (not done).
