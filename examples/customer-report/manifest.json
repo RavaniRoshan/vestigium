@@ -1,0 +1,870 @@
+{
+  "schema_version": "vestigium.manifest.v1",
+  "kind": "verification",
+  "generated_at": "2026-12-25T09:08:35Z",
+  "migration_id": "mig-f62de246b9e8",
+  "verdict": "verified",
+  "verification_level": "build-command",
+  "actual_hosted_runner_badge": false,
+  "workflow_verification": "not-performed",
+  "inputs": {
+    "source": {
+      "file_name": "old.json",
+      "role": "source",
+      "sha256": "667a3c9c125eaf67786d393188a9f6f8ed1fdf4cbe9f37a2582a23d392378197",
+      "run_id": "run-20261225090835-1d25d8ff5e3a"
+    },
+    "target": {
+      "file_name": "new.json",
+      "role": "target",
+      "sha256": "b883ce55245b87da3779d2102e25c7dc71164bcf2d7b9af3df432c230056de89",
+      "run_id": "run-20261225090835-2e8be1b07b07"
+    },
+    "repaired": {
+      "file_name": "fixed.json",
+      "role": "repaired",
+      "sha256": "8ce922983aa9ec076e736cdd95ddaaa3462134c7e6eba5f06d8ef735059d2b57",
+      "run_id": "run-20261225090835-cbde0fd15473"
+    }
+  },
+  "records": {
+    "source": {
+      "schema_version": "vestigium.run.v1",
+      "role": "source",
+      "run_id": "run-20261225090835-1d25d8ff5e3a",
+      "started_at": "2026-12-25T09:08:35Z",
+      "finished_at": "2026-12-25T09:08:35Z",
+      "duration_ms": 70,
+      "repository": {
+        "revision": "a6a1f1e3f1a50f7b28fd599011de8518b80cd083",
+        "tracked_changes": {
+          "status": "clean",
+          "changed_files": []
+        }
+      },
+      "build_input_digest": "ffc20dc49308be0ae53366f5d29716948da6d65307a741f1001f8e7a024be171",
+      "workflow": {
+        "path": ".github/workflows/pages.yml",
+        "sha256": "2aac3d7194f9cf6d8c790529e061ec9c3b3947720eefae6d56a8e1334203d2c5",
+        "job_id": "deploy",
+        "job_name": null,
+        "runner_label": "ubuntu-22.04"
+      },
+      "selected_step": {
+        "index": 4,
+        "name": "Build site",
+        "run": "bash site/build.sh",
+        "output_dirs": [
+          "site/dist"
+        ],
+        "output_excludes": [],
+        "job_line_start": 13,
+        "job_line_end": 26,
+        "runner_line": 14,
+        "build_step_line": 24
+      },
+      "command": {
+        "redacted_argv": [
+          "bash",
+          "site/build.sh"
+        ],
+        "display": "bash site/build.sh",
+        "fingerprint": "7fc1a8db8d1b3f627273b29c8c9151291b667c8b6da9f177258f1c15e0ed318c"
+      },
+      "environment": {
+        "os_id": "ubuntu",
+        "os_version_id": "24.04",
+        "os_pretty_name": "Ubuntu 24.04.4 LTS",
+        "architecture": "x86_64",
+        "runner_kind": "emulated",
+        "image_identifier": "emulated:ubuntu-24.04",
+        "evidence_origin": {
+          "architecture": "rust:std::env::consts::ARCH",
+          "image_identifier": "env:VESTIGIUM_IMAGE_ID",
+          "os_release": "file:/etc/os-release",
+          "runner_kind": "env:VESTIGIUM_RUNNER_KIND+GitHub-indicators|default:local"
+        }
+      },
+      "tools": [
+        {
+          "tool": "rsync",
+          "executable": "rsync",
+          "package": "rsync",
+          "resolved": true,
+          "resolved_via": "PATH",
+          "package_installed": null,
+          "package_version": null,
+          "package_owner": "unknown",
+          "path_mismatch": false,
+          "binary_off_path": false,
+          "version": "3.2.8",
+          "module_pip_available": null,
+          "module_pip_version": null,
+          "launcher_interpreter_version": null,
+          "diagnostic_codes": [],
+          "evidence_origin": {
+            "executable": "probe:PATH",
+            "package": "unavailable:dpkg-query",
+            "version": "probe:rsync --version"
+          }
+        },
+        {
+          "tool": "jq",
+          "executable": "jq",
+          "package": "jq",
+          "resolved": false,
+          "resolved_via": "not-found",
+          "package_installed": null,
+          "package_version": null,
+          "package_owner": "unknown",
+          "path_mismatch": false,
+          "binary_off_path": false,
+          "version": null,
+          "module_pip_available": null,
+          "module_pip_version": null,
+          "launcher_interpreter_version": null,
+          "diagnostic_codes": [
+            "MISSING_EXECUTABLE",
+            "UNKNOWN_PACKAGE_OWNER"
+          ],
+          "evidence_origin": {
+            "executable": "probe:PATH",
+            "package": "unavailable:dpkg-query",
+            "version": "unavailable:executable-not-resolved"
+          }
+        },
+        {
+          "tool": "python3",
+          "executable": "python3",
+          "package": "python3",
+          "resolved": false,
+          "resolved_via": "not-found",
+          "package_installed": null,
+          "package_version": null,
+          "package_owner": "unknown",
+          "path_mismatch": false,
+          "binary_off_path": false,
+          "version": null,
+          "module_pip_available": null,
+          "module_pip_version": null,
+          "launcher_interpreter_version": null,
+          "diagnostic_codes": [
+            "MISSING_EXECUTABLE",
+            "UNKNOWN_PACKAGE_OWNER"
+          ],
+          "evidence_origin": {
+            "executable": "probe:PATH",
+            "module_pip": "unavailable:python3-not-resolved",
+            "package": "unavailable:dpkg-query",
+            "version": "unavailable:executable-not-resolved"
+          }
+        },
+        {
+          "tool": "pip3",
+          "executable": "pip3",
+          "package": "python3-pip",
+          "resolved": false,
+          "resolved_via": "not-found",
+          "package_installed": null,
+          "package_version": null,
+          "package_owner": "unknown",
+          "path_mismatch": false,
+          "binary_off_path": false,
+          "version": null,
+          "module_pip_available": null,
+          "module_pip_version": null,
+          "launcher_interpreter_version": null,
+          "diagnostic_codes": [
+            "MISSING_EXECUTABLE",
+            "UNKNOWN_PACKAGE_OWNER"
+          ],
+          "evidence_origin": {
+            "executable": "probe:PATH",
+            "package": "unavailable:dpkg-query",
+            "version": "unavailable:executable-not-resolved"
+          }
+        }
+      ],
+      "executed_tools": [],
+      "child": {
+        "exit_code": 0,
+        "signal": null,
+        "success": true,
+        "cancelled": false,
+        "internal_failure": null
+      },
+      "declared_outputs": [
+        {
+          "path": "site/dist",
+          "exists": true,
+          "file_count": 2,
+          "digest": "802c7731cf3abbb66fcba9bb2dda0247ad750fb01739702dd600501ac1e956ee",
+          "files": [
+            {
+              "path": "app.css",
+              "sha256": "bf11294f977c72a424a20dcaf5a4a30edae2f1744d876418a561a2fa6852ee55",
+              "size": 146
+            },
+            {
+              "path": "index.html",
+              "sha256": "8f8c892473b8b9326a6a74f061d8a84860afcd9f9f6a67b755b074034d4ebb47",
+              "size": 322
+            }
+          ],
+          "excluded": []
+        }
+      ],
+      "diagnostics": [],
+      "capture": {
+        "complete": true,
+        "stdout_truncated": false,
+        "stderr_truncated": false,
+        "gaps": [
+          "dpkg-query is unavailable in PATH; package ownership is unknown for probed tools."
+        ]
+      },
+      "evidence_origin": {
+        "build_input_digest": "sha256:worktree-files",
+        "child": "process:exit-status",
+        "command": "operator-argv:captured-after-redaction",
+        "command.fingerprint": "sha256:normalized-argv(executable-basename)",
+        "diagnostics": "scanner:selected-codes-only",
+        "environment": "probe:/etc/os-release+env",
+        "outputs": "probe:sha256-declared-outputs",
+        "repository": "probe:git",
+        "role": "operator-argument:--role",
+        "tools.executable": "probe:PATH",
+        "tools.package": "unavailable:dpkg-query",
+        "tools.python_module": "probe:python3 -m pip --version",
+        "tools.version": "probe:<tool> --version"
+      },
+      "imported_from": null,
+      "raw_logs": {
+        "included": false,
+        "file_name": null,
+        "stdout_truncated": false,
+        "stderr_truncated": false
+      },
+      "synthetic": true
+    },
+    "target": {
+      "schema_version": "vestigium.run.v1",
+      "role": "target",
+      "run_id": "run-20261225090835-2e8be1b07b07",
+      "started_at": "2026-12-25T09:08:35Z",
+      "finished_at": "2026-12-25T09:08:35Z",
+      "duration_ms": 29,
+      "repository": {
+        "revision": "a6a1f1e3f1a50f7b28fd599011de8518b80cd083",
+        "tracked_changes": {
+          "status": "clean",
+          "changed_files": []
+        }
+      },
+      "build_input_digest": "ffc20dc49308be0ae53366f5d29716948da6d65307a741f1001f8e7a024be171",
+      "workflow": {
+        "path": ".github/workflows/pages.yml",
+        "sha256": "2aac3d7194f9cf6d8c790529e061ec9c3b3947720eefae6d56a8e1334203d2c5",
+        "job_id": "deploy",
+        "job_name": null,
+        "runner_label": "ubuntu-22.04"
+      },
+      "selected_step": {
+        "index": 4,
+        "name": "Build site",
+        "run": "bash site/build.sh",
+        "output_dirs": [
+          "site/dist"
+        ],
+        "output_excludes": [],
+        "job_line_start": 13,
+        "job_line_end": 26,
+        "runner_line": 14,
+        "build_step_line": 24
+      },
+      "command": {
+        "redacted_argv": [
+          "bash",
+          "site/build.sh"
+        ],
+        "display": "bash site/build.sh",
+        "fingerprint": "7fc1a8db8d1b3f627273b29c8c9151291b667c8b6da9f177258f1c15e0ed318c"
+      },
+      "environment": {
+        "os_id": "ubuntu",
+        "os_version_id": "24.04",
+        "os_pretty_name": "Ubuntu 24.04.4 LTS",
+        "architecture": "x86_64",
+        "runner_kind": "emulated",
+        "image_identifier": "emulated:ubuntu-24.04",
+        "evidence_origin": {
+          "architecture": "rust:std::env::consts::ARCH",
+          "image_identifier": "env:VESTIGIUM_IMAGE_ID",
+          "os_release": "file:/etc/os-release",
+          "runner_kind": "env:VESTIGIUM_RUNNER_KIND+GitHub-indicators|default:local"
+        }
+      },
+      "tools": [
+        {
+          "tool": "rsync",
+          "executable": "rsync",
+          "package": "rsync",
+          "resolved": false,
+          "resolved_via": "not-found",
+          "package_installed": null,
+          "package_version": null,
+          "package_owner": "unknown",
+          "path_mismatch": false,
+          "binary_off_path": false,
+          "version": null,
+          "module_pip_available": null,
+          "module_pip_version": null,
+          "launcher_interpreter_version": null,
+          "diagnostic_codes": [
+            "MISSING_EXECUTABLE",
+            "UNKNOWN_PACKAGE_OWNER"
+          ],
+          "evidence_origin": {
+            "executable": "probe:PATH",
+            "package": "unavailable:dpkg-query",
+            "version": "unavailable:executable-not-resolved"
+          }
+        },
+        {
+          "tool": "jq",
+          "executable": "jq",
+          "package": "jq",
+          "resolved": false,
+          "resolved_via": "not-found",
+          "package_installed": null,
+          "package_version": null,
+          "package_owner": "unknown",
+          "path_mismatch": false,
+          "binary_off_path": false,
+          "version": null,
+          "module_pip_available": null,
+          "module_pip_version": null,
+          "launcher_interpreter_version": null,
+          "diagnostic_codes": [
+            "MISSING_EXECUTABLE",
+            "UNKNOWN_PACKAGE_OWNER"
+          ],
+          "evidence_origin": {
+            "executable": "probe:PATH",
+            "package": "unavailable:dpkg-query",
+            "version": "unavailable:executable-not-resolved"
+          }
+        },
+        {
+          "tool": "python3",
+          "executable": "python3",
+          "package": "python3",
+          "resolved": false,
+          "resolved_via": "not-found",
+          "package_installed": null,
+          "package_version": null,
+          "package_owner": "unknown",
+          "path_mismatch": false,
+          "binary_off_path": false,
+          "version": null,
+          "module_pip_available": null,
+          "module_pip_version": null,
+          "launcher_interpreter_version": null,
+          "diagnostic_codes": [
+            "MISSING_EXECUTABLE",
+            "UNKNOWN_PACKAGE_OWNER"
+          ],
+          "evidence_origin": {
+            "executable": "probe:PATH",
+            "module_pip": "unavailable:python3-not-resolved",
+            "package": "unavailable:dpkg-query",
+            "version": "unavailable:executable-not-resolved"
+          }
+        },
+        {
+          "tool": "pip3",
+          "executable": "pip3",
+          "package": "python3-pip",
+          "resolved": false,
+          "resolved_via": "not-found",
+          "package_installed": null,
+          "package_version": null,
+          "package_owner": "unknown",
+          "path_mismatch": false,
+          "binary_off_path": false,
+          "version": null,
+          "module_pip_available": null,
+          "module_pip_version": null,
+          "launcher_interpreter_version": null,
+          "diagnostic_codes": [
+            "MISSING_EXECUTABLE",
+            "UNKNOWN_PACKAGE_OWNER"
+          ],
+          "evidence_origin": {
+            "executable": "probe:PATH",
+            "package": "unavailable:dpkg-query",
+            "version": "unavailable:executable-not-resolved"
+          }
+        }
+      ],
+      "executed_tools": [],
+      "child": {
+        "exit_code": 127,
+        "signal": null,
+        "success": false,
+        "cancelled": false,
+        "internal_failure": null
+      },
+      "declared_outputs": [
+        {
+          "path": "site/dist",
+          "exists": true,
+          "file_count": 2,
+          "digest": "802c7731cf3abbb66fcba9bb2dda0247ad750fb01739702dd600501ac1e956ee",
+          "files": [
+            {
+              "path": "app.css",
+              "sha256": "bf11294f977c72a424a20dcaf5a4a30edae2f1744d876418a561a2fa6852ee55",
+              "size": 146
+            },
+            {
+              "path": "index.html",
+              "sha256": "8f8c892473b8b9326a6a74f061d8a84860afcd9f9f6a67b755b074034d4ebb47",
+              "size": 322
+            }
+          ],
+          "excluded": []
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "MISSING_EXECUTABLE",
+          "tool": "rsync",
+          "message": "Build output reported that 'rsync' could not be found."
+        }
+      ],
+      "capture": {
+        "complete": true,
+        "stdout_truncated": false,
+        "stderr_truncated": false,
+        "gaps": [
+          "dpkg-query is unavailable in PATH; package ownership is unknown for probed tools."
+        ]
+      },
+      "evidence_origin": {
+        "build_input_digest": "sha256:worktree-files",
+        "child": "process:exit-status",
+        "command": "operator-argv:captured-after-redaction",
+        "command.fingerprint": "sha256:normalized-argv(executable-basename)",
+        "diagnostics": "scanner:selected-codes-only",
+        "environment": "probe:/etc/os-release+env",
+        "outputs": "probe:sha256-declared-outputs",
+        "repository": "probe:git",
+        "role": "operator-argument:--role",
+        "tools.executable": "probe:PATH",
+        "tools.package": "unavailable:dpkg-query",
+        "tools.python_module": "probe:python3 -m pip --version",
+        "tools.version": "probe:<tool> --version"
+      },
+      "imported_from": null,
+      "raw_logs": {
+        "included": false,
+        "file_name": null,
+        "stdout_truncated": false,
+        "stderr_truncated": false
+      },
+      "synthetic": true
+    },
+    "repaired": {
+      "schema_version": "vestigium.run.v1",
+      "role": "repaired",
+      "run_id": "run-20261225090835-cbde0fd15473",
+      "started_at": "2026-12-25T09:08:35Z",
+      "finished_at": "2026-12-25T09:08:35Z",
+      "duration_ms": 70,
+      "repository": {
+        "revision": "a6a1f1e3f1a50f7b28fd599011de8518b80cd083",
+        "tracked_changes": {
+          "status": "clean",
+          "changed_files": []
+        }
+      },
+      "build_input_digest": "ffc20dc49308be0ae53366f5d29716948da6d65307a741f1001f8e7a024be171",
+      "workflow": {
+        "path": ".github/workflows/pages.yml",
+        "sha256": "2aac3d7194f9cf6d8c790529e061ec9c3b3947720eefae6d56a8e1334203d2c5",
+        "job_id": "deploy",
+        "job_name": null,
+        "runner_label": "ubuntu-22.04"
+      },
+      "selected_step": {
+        "index": 4,
+        "name": "Build site",
+        "run": "bash site/build.sh",
+        "output_dirs": [
+          "site/dist"
+        ],
+        "output_excludes": [],
+        "job_line_start": 13,
+        "job_line_end": 26,
+        "runner_line": 14,
+        "build_step_line": 24
+      },
+      "command": {
+        "redacted_argv": [
+          "bash",
+          "site/build.sh"
+        ],
+        "display": "bash site/build.sh",
+        "fingerprint": "7fc1a8db8d1b3f627273b29c8c9151291b667c8b6da9f177258f1c15e0ed318c"
+      },
+      "environment": {
+        "os_id": "ubuntu",
+        "os_version_id": "24.04",
+        "os_pretty_name": "Ubuntu 24.04.4 LTS",
+        "architecture": "x86_64",
+        "runner_kind": "emulated",
+        "image_identifier": "emulated:ubuntu-24.04",
+        "evidence_origin": {
+          "architecture": "rust:std::env::consts::ARCH",
+          "image_identifier": "env:VESTIGIUM_IMAGE_ID",
+          "os_release": "file:/etc/os-release",
+          "runner_kind": "env:VESTIGIUM_RUNNER_KIND+GitHub-indicators|default:local"
+        }
+      },
+      "tools": [
+        {
+          "tool": "rsync",
+          "executable": "rsync",
+          "package": "rsync",
+          "resolved": true,
+          "resolved_via": "PATH",
+          "package_installed": null,
+          "package_version": null,
+          "package_owner": "unknown",
+          "path_mismatch": false,
+          "binary_off_path": false,
+          "version": "3.2.8",
+          "module_pip_available": null,
+          "module_pip_version": null,
+          "launcher_interpreter_version": null,
+          "diagnostic_codes": [],
+          "evidence_origin": {
+            "executable": "probe:PATH",
+            "package": "unavailable:dpkg-query",
+            "version": "probe:rsync --version"
+          }
+        },
+        {
+          "tool": "jq",
+          "executable": "jq",
+          "package": "jq",
+          "resolved": false,
+          "resolved_via": "not-found",
+          "package_installed": null,
+          "package_version": null,
+          "package_owner": "unknown",
+          "path_mismatch": false,
+          "binary_off_path": false,
+          "version": null,
+          "module_pip_available": null,
+          "module_pip_version": null,
+          "launcher_interpreter_version": null,
+          "diagnostic_codes": [
+            "MISSING_EXECUTABLE",
+            "UNKNOWN_PACKAGE_OWNER"
+          ],
+          "evidence_origin": {
+            "executable": "probe:PATH",
+            "package": "unavailable:dpkg-query",
+            "version": "unavailable:executable-not-resolved"
+          }
+        },
+        {
+          "tool": "python3",
+          "executable": "python3",
+          "package": "python3",
+          "resolved": false,
+          "resolved_via": "not-found",
+          "package_installed": null,
+          "package_version": null,
+          "package_owner": "unknown",
+          "path_mismatch": false,
+          "binary_off_path": false,
+          "version": null,
+          "module_pip_available": null,
+          "module_pip_version": null,
+          "launcher_interpreter_version": null,
+          "diagnostic_codes": [
+            "MISSING_EXECUTABLE",
+            "UNKNOWN_PACKAGE_OWNER"
+          ],
+          "evidence_origin": {
+            "executable": "probe:PATH",
+            "module_pip": "unavailable:python3-not-resolved",
+            "package": "unavailable:dpkg-query",
+            "version": "unavailable:executable-not-resolved"
+          }
+        },
+        {
+          "tool": "pip3",
+          "executable": "pip3",
+          "package": "python3-pip",
+          "resolved": false,
+          "resolved_via": "not-found",
+          "package_installed": null,
+          "package_version": null,
+          "package_owner": "unknown",
+          "path_mismatch": false,
+          "binary_off_path": false,
+          "version": null,
+          "module_pip_available": null,
+          "module_pip_version": null,
+          "launcher_interpreter_version": null,
+          "diagnostic_codes": [
+            "MISSING_EXECUTABLE",
+            "UNKNOWN_PACKAGE_OWNER"
+          ],
+          "evidence_origin": {
+            "executable": "probe:PATH",
+            "package": "unavailable:dpkg-query",
+            "version": "unavailable:executable-not-resolved"
+          }
+        }
+      ],
+      "executed_tools": [],
+      "child": {
+        "exit_code": 0,
+        "signal": null,
+        "success": true,
+        "cancelled": false,
+        "internal_failure": null
+      },
+      "declared_outputs": [
+        {
+          "path": "site/dist",
+          "exists": true,
+          "file_count": 2,
+          "digest": "802c7731cf3abbb66fcba9bb2dda0247ad750fb01739702dd600501ac1e956ee",
+          "files": [
+            {
+              "path": "app.css",
+              "sha256": "bf11294f977c72a424a20dcaf5a4a30edae2f1744d876418a561a2fa6852ee55",
+              "size": 146
+            },
+            {
+              "path": "index.html",
+              "sha256": "8f8c892473b8b9326a6a74f061d8a84860afcd9f9f6a67b755b074034d4ebb47",
+              "size": 322
+            }
+          ],
+          "excluded": []
+        }
+      ],
+      "diagnostics": [],
+      "capture": {
+        "complete": true,
+        "stdout_truncated": false,
+        "stderr_truncated": false,
+        "gaps": [
+          "dpkg-query is unavailable in PATH; package ownership is unknown for probed tools."
+        ]
+      },
+      "evidence_origin": {
+        "build_input_digest": "sha256:worktree-files",
+        "child": "process:exit-status",
+        "command": "operator-argv:captured-after-redaction",
+        "command.fingerprint": "sha256:normalized-argv(executable-basename)",
+        "diagnostics": "scanner:selected-codes-only",
+        "environment": "probe:/etc/os-release+env",
+        "outputs": "probe:sha256-declared-outputs",
+        "repository": "probe:git",
+        "role": "operator-argument:--role",
+        "tools.executable": "probe:PATH",
+        "tools.package": "unavailable:dpkg-query",
+        "tools.python_module": "probe:python3 -m pip --version",
+        "tools.version": "probe:<tool> --version"
+      },
+      "imported_from": null,
+      "raw_logs": {
+        "included": false,
+        "file_name": null,
+        "stdout_truncated": false,
+        "stderr_truncated": false
+      },
+      "synthetic": true
+    }
+  },
+  "findings_sha256": "c74d788bae1035735f2a34f17779753cd764ffd70feaf6fafcc26fb390714420",
+  "report_sha256": "88eb1ceaa875aff447588dad106f9f3b29799dc2f8d6c976de15b7cda92cb80f",
+  "content_hashes": {
+    "candidate.patch": "97156317c6365da57c8e36ab5b97acaab6674f9ca13a62066a6cb23d42490ab4",
+    "findings.json": "c74d788bae1035735f2a34f17779753cd764ffd70feaf6fafcc26fb390714420",
+    "manual-verify.yml": "c82cb158cd112d1d6d15ac902195dea76d0508ebea10799179b623cfb6eb13b0",
+    "report.html": "88eb1ceaa875aff447588dad106f9f3b29799dc2f8d6c976de15b7cda92cb80f"
+  },
+  "candidate_fix": {
+    "mode": "workflow-setup-step",
+    "target_runner_label": "ubuntu-26.04",
+    "source_runner_label": "ubuntu-22.04",
+    "tools": [
+      "rsync"
+    ],
+    "packages": [
+      "rsync"
+    ],
+    "package_source_notes": [
+      "Package 'rsync' is in Ubuntu component 'main': standard Ubuntu apt sources are sufficient when that component is enabled."
+    ],
+    "patch": {
+      "file_name": "candidate.patch",
+      "sha256": "97156317c6365da57c8e36ab5b97acaab6674f9ca13a62066a6cb23d42490ab4",
+      "mode": "workflow-setup-step",
+      "source_runner_label": "ubuntu-22.04",
+      "target_runner_label": "ubuntu-26.04",
+      "tools": [
+        "rsync"
+      ],
+      "packages": [
+        "rsync"
+      ],
+      "package_source_notes": [
+        "Package 'rsync' is in Ubuntu component 'main': standard Ubuntu apt sources are sufficient when that component is enabled."
+      ],
+      "empty": false,
+      "source_workflow_sha256": "2aac3d7194f9cf6d8c790529e061ec9c3b3947720eefae6d56a8e1334203d2c5",
+      "patched_workflow_sha256": "cbbde63861d0d5deae496fb5a52cf687560f67398524371d534af03db9ecfc7b"
+    },
+    "image_recipe": null,
+    "manual_workflow": {
+      "file_name": "manual-verify.yml",
+      "sha256": "c82cb158cd112d1d6d15ac902195dea76d0508ebea10799179b623cfb6eb13b0"
+    }
+  },
+  "verification": {
+    "verified": true,
+    "verification_level": "build-command",
+    "actual_hosted_runner_badge": false,
+    "workflow_verification": "not-performed",
+    "bundle_only": false,
+    "checks": [
+      {
+        "id": "migration_integrity",
+        "status": "pass",
+        "detail": "findings.json and report.html match the hashes in manifest.json"
+      },
+      {
+        "id": "candidate_patch_integrity",
+        "status": "pass",
+        "detail": "candidate.patch matches the sha256 recorded in the migration manifest"
+      },
+      {
+        "id": "roles",
+        "status": "pass",
+        "detail": "source=source, target=target, repaired=repaired"
+      },
+      {
+        "id": "source_passed",
+        "status": "pass",
+        "detail": "source exit_code=Some(0), cancelled=false"
+      },
+      {
+        "id": "target_failed",
+        "status": "pass",
+        "detail": "target exit_code=Some(127), signal=None, cancelled=false"
+      },
+      {
+        "id": "repaired_passed",
+        "status": "pass",
+        "detail": "repaired exit_code=Some(0), signal=None, cancelled=false"
+      },
+      {
+        "id": "target_failure_matches_rule",
+        "status": "pass",
+        "detail": "consistent for tool 'rsync': rule RM-MISSING-EXECUTABLE, diagnostic_match=true, target_resolved=false"
+      },
+      {
+        "id": "clean_revisions",
+        "status": "pass",
+        "detail": "tracked status: source=clean, target=clean, repaired=clean; revisions equal=true"
+      },
+      {
+        "id": "common_build_input_digest",
+        "status": "pass",
+        "detail": "source, target and repaired build input digests must be present and identical"
+      },
+      {
+        "id": "same_command",
+        "status": "pass",
+        "detail": "source='bash site/build.sh', target='bash site/build.sh', repaired='bash site/build.sh'"
+      },
+      {
+        "id": "same_job_and_step",
+        "status": "pass",
+        "detail": "workflow path, job id, selected step name and run text match"
+      },
+      {
+        "id": "image_identity_target_repaired",
+        "status": "pass",
+        "detail": "target image=Some(\"emulated:ubuntu-24.04\") (emulated), repaired image=Some(\"emulated:ubuntu-24.04\") (emulated)"
+      },
+      {
+        "id": "capture_complete",
+        "status": "pass",
+        "detail": "source=true, target=true, repaired=true"
+      },
+      {
+        "id": "declared_outputs_present",
+        "status": "pass",
+        "detail": "source and repaired outputs exist with at least one file"
+      },
+      {
+        "id": "outputs_equivalent",
+        "status": "pass",
+        "detail": "source and repaired declared outputs have identical file names and sha256 checksums"
+      },
+      {
+        "id": "patch_matches_declared_change",
+        "status": "pass",
+        "detail": "patch contains only the declared workflow-setup-step change and allowlisted package(s) rsync"
+      },
+      {
+        "id": "target_is_captured_baseline",
+        "status": "pass",
+        "detail": "target workflow sha256 must match the source baseline and the patch metadata"
+      },
+      {
+        "id": "repaired_workflow_hash_is_baseline_or_declared_patch",
+        "status": "pass",
+        "detail": "repaired workflow sha256 2aac3d7194f9 matches baseline or declared patched workflow"
+      },
+      {
+        "id": "setup_delta_for_candidate_patch",
+        "status": "pass",
+        "detail": "rsync: target resolved=false -> repaired resolved=true"
+      },
+      {
+        "id": "manual_verification_workflow_present",
+        "status": "pass",
+        "detail": "manual-verify.yml is present in the migration report directory"
+      }
+    ],
+    "setup_delta": [
+      {
+        "tool": "rsync",
+        "package": "rsync",
+        "target_resolved": false,
+        "repaired_resolved": true,
+        "target_package_installed": null,
+        "repaired_package_installed": null,
+        "candidate_patch_sha256": "97156317c6365da57c8e36ab5b97acaab6674f9ca13a62066a6cb23d42490ab4"
+      }
+    ],
+    "unknowns": [
+      "The repaired capture used the original workflow hash; verification covers the build command and setup delta, not execution of the patched workflow.",
+      "Package ownership remained unknown on target and repaired; the setup delta is based on executable resolution, not a confirmed apt installation.",
+      "Runner kinds were target='emulated' and repaired='emulated'; this is build-command evidence, not an actual hosted-runner run.",
+      "At least one record is marked synthetic (VESTIGIUM_SYNTHETIC=1), so this is demonstration evidence."
+    ]
+  }
+}

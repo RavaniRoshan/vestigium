@@ -1,0 +1,31 @@
+[package]
+name = "vestigium"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "Local CLI for migrating one GitHub Actions build job to a new Linux runner"
+license = "MIT"
+publish = false
+
+[lib]
+name = "vestigium"
+path = "src/lib.rs"
+
+[[bin]]
+name = "vestigium"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4.5", features = ["derive"] }
+libc = "0.2"
+maud = "0.28"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+tempfile = "3.10"
+yaml-rust2 = "0.13"
+
+[profile.release]
+strip = true
+lto = "thin"
+codegen-units = 1

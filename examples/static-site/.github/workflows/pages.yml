@@ -1,0 +1,25 @@
+name: Deploy static site
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Build site
+        run: bash site/build.sh

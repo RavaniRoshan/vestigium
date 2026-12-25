@@ -1,0 +1,219 @@
+{
+  "schema_version": "vestigium.run.v1",
+  "role": "source",
+  "run_id": "run-20261225090835-1d25d8ff5e3a",
+  "started_at": "2026-12-25T09:08:35Z",
+  "finished_at": "2026-12-25T09:08:35Z",
+  "duration_ms": 70,
+  "repository": {
+    "revision": "a6a1f1e3f1a50f7b28fd599011de8518b80cd083",
+    "tracked_changes": {
+      "status": "clean",
+      "changed_files": []
+    }
+  },
+  "build_input_digest": "ffc20dc49308be0ae53366f5d29716948da6d65307a741f1001f8e7a024be171",
+  "workflow": {
+    "path": ".github/workflows/pages.yml",
+    "sha256": "2aac3d7194f9cf6d8c790529e061ec9c3b3947720eefae6d56a8e1334203d2c5",
+    "job_id": "deploy",
+    "job_name": null,
+    "runner_label": "ubuntu-22.04"
+  },
+  "selected_step": {
+    "index": 4,
+    "name": "Build site",
+    "run": "bash site/build.sh",
+    "output_dirs": [
+      "site/dist"
+    ],
+    "output_excludes": [],
+    "job_line_start": 13,
+    "job_line_end": 26,
+    "runner_line": 14,
+    "build_step_line": 24
+  },
+  "command": {
+    "redacted_argv": [
+      "bash",
+      "site/build.sh"
+    ],
+    "display": "bash site/build.sh",
+    "fingerprint": "7fc1a8db8d1b3f627273b29c8c9151291b667c8b6da9f177258f1c15e0ed318c"
+  },
+  "environment": {
+    "os_id": "ubuntu",
+    "os_version_id": "24.04",
+    "os_pretty_name": "Ubuntu 24.04.4 LTS",
+    "architecture": "x86_64",
+    "runner_kind": "emulated",
+    "image_identifier": "emulated:ubuntu-24.04",
+    "evidence_origin": {
+      "architecture": "rust:std::env::consts::ARCH",
+      "image_identifier": "env:VESTIGIUM_IMAGE_ID",
+      "os_release": "file:/etc/os-release",
+      "runner_kind": "env:VESTIGIUM_RUNNER_KIND+GitHub-indicators|default:local"
+    }
+  },
+  "tools": [
+    {
+      "tool": "rsync",
+      "executable": "rsync",
+      "package": "rsync",
+      "resolved": true,
+      "resolved_via": "PATH",
+      "package_installed": null,
+      "package_version": null,
+      "package_owner": "unknown",
+      "path_mismatch": false,
+      "binary_off_path": false,
+      "version": "3.2.8",
+      "module_pip_available": null,
+      "module_pip_version": null,
+      "launcher_interpreter_version": null,
+      "diagnostic_codes": [],
+      "evidence_origin": {
+        "executable": "probe:PATH",
+        "package": "unavailable:dpkg-query",
+        "version": "probe:rsync --version"
+      }
+    },
+    {
+      "tool": "jq",
+      "executable": "jq",
+      "package": "jq",
+      "resolved": false,
+      "resolved_via": "not-found",
+      "package_installed": null,
+      "package_version": null,
+      "package_owner": "unknown",
+      "path_mismatch": false,
+      "binary_off_path": false,
+      "version": null,
+      "module_pip_available": null,
+      "module_pip_version": null,
+      "launcher_interpreter_version": null,
+      "diagnostic_codes": [
+        "MISSING_EXECUTABLE",
+        "UNKNOWN_PACKAGE_OWNER"
+      ],
+      "evidence_origin": {
+        "executable": "probe:PATH",
+        "package": "unavailable:dpkg-query",
+        "version": "unavailable:executable-not-resolved"
+      }
+    },
+    {
+      "tool": "python3",
+      "executable": "python3",
+      "package": "python3",
+      "resolved": false,
+      "resolved_via": "not-found",
+      "package_installed": null,
+      "package_version": null,
+      "package_owner": "unknown",
+      "path_mismatch": false,
+      "binary_off_path": false,
+      "version": null,
+      "module_pip_available": null,
+      "module_pip_version": null,
+      "launcher_interpreter_version": null,
+      "diagnostic_codes": [
+        "MISSING_EXECUTABLE",
+        "UNKNOWN_PACKAGE_OWNER"
+      ],
+      "evidence_origin": {
+        "executable": "probe:PATH",
+        "module_pip": "unavailable:python3-not-resolved",
+        "package": "unavailable:dpkg-query",
+        "version": "unavailable:executable-not-resolved"
+      }
+    },
+    {
+      "tool": "pip3",
+      "executable": "pip3",
+      "package": "python3-pip",
+      "resolved": false,
+      "resolved_via": "not-found",
+      "package_installed": null,
+      "package_version": null,
+      "package_owner": "unknown",
+      "path_mismatch": false,
+      "binary_off_path": false,
+      "version": null,
+      "module_pip_available": null,
+      "module_pip_version": null,
+      "launcher_interpreter_version": null,
+      "diagnostic_codes": [
+        "MISSING_EXECUTABLE",
+        "UNKNOWN_PACKAGE_OWNER"
+      ],
+      "evidence_origin": {
+        "executable": "probe:PATH",
+        "package": "unavailable:dpkg-query",
+        "version": "unavailable:executable-not-resolved"
+      }
+    }
+  ],
+  "executed_tools": [],
+  "child": {
+    "exit_code": 0,
+    "signal": null,
+    "success": true,
+    "cancelled": false,
+    "internal_failure": null
+  },
+  "declared_outputs": [
+    {
+      "path": "site/dist",
+      "exists": true,
+      "file_count": 2,
+      "digest": "802c7731cf3abbb66fcba9bb2dda0247ad750fb01739702dd600501ac1e956ee",
+      "files": [
+        {
+          "path": "app.css",
+          "sha256": "bf11294f977c72a424a20dcaf5a4a30edae2f1744d876418a561a2fa6852ee55",
+          "size": 146
+        },
+        {
+          "path": "index.html",
+          "sha256": "8f8c892473b8b9326a6a74f061d8a84860afcd9f9f6a67b755b074034d4ebb47",
+          "size": 322
+        }
+      ],
+      "excluded": []
+    }
+  ],
+  "diagnostics": [],
+  "capture": {
+    "complete": true,
+    "stdout_truncated": false,
+    "stderr_truncated": false,
+    "gaps": [
+      "dpkg-query is unavailable in PATH; package ownership is unknown for probed tools."
+    ]
+  },
+  "evidence_origin": {
+    "build_input_digest": "sha256:worktree-files",
+    "child": "process:exit-status",
+    "command": "operator-argv:captured-after-redaction",
+    "command.fingerprint": "sha256:normalized-argv(executable-basename)",
+    "diagnostics": "scanner:selected-codes-only",
+    "environment": "probe:/etc/os-release+env",
+    "outputs": "probe:sha256-declared-outputs",
+    "repository": "probe:git",
+    "role": "operator-argument:--role",
+    "tools.executable": "probe:PATH",
+    "tools.package": "unavailable:dpkg-query",
+    "tools.python_module": "probe:python3 -m pip --version",
+    "tools.version": "probe:<tool> --version"
+  },
+  "imported_from": null,
+  "raw_logs": {
+    "included": false,
+    "file_name": null,
+    "stdout_truncated": false,
+    "stderr_truncated": false
+  },
+  "synthetic": true
+}

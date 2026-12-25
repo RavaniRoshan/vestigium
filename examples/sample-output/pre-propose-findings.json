@@ -1,0 +1,98 @@
+{
+  "schema_version": "vestigium.findings.v1",
+  "migration_id": "mig-f62de246b9e8",
+  "generated_at": "2026-12-25T09:08:35Z",
+  "verdict": "migration-candidate",
+  "findings": [
+    {
+      "rule_id": "RM-MISSING-EXECUTABLE",
+      "state": "suspected",
+      "affected_step": {
+        "workflow_path": ".github/workflows/pages.yml",
+        "job_id": "deploy",
+        "step_index": 4,
+        "step_name": "Build site",
+        "command": "bash site/build.sh",
+        "job_line_start": 13,
+        "job_line_end": 26,
+        "build_step_line": 24
+      },
+      "observed_fact": "Source run exited 0 and resolved 'rsync' on PATH. Target run exited 127 and emitted MISSING_EXECUTABLE for 'rsync'; the target executable probe did not resolve it. Target package state: package 'rsync' ownership is unknown (dpkg-query was unavailable or could not identify it).",
+      "source_record_pointer": "old.json:tools[tool=rsync]; new.json:tools[tool=rsync]",
+      "candidate_dependency": {
+        "tool": "rsync",
+        "package": "rsync",
+        "package_component": "main"
+      },
+      "proposed_change": {
+        "kind": "workflow-setup-step",
+        "description": "Apply 'workflow-setup-step' via the candidate patch (candidate.patch): runner label ubuntu-22.04 -> ubuntu-26.04; packages: rsync.",
+        "packages": [
+          "rsync"
+        ],
+        "tools": [
+          "rsync"
+        ],
+        "patchable": true
+      },
+      "reason": "The target failed with MISSING_EXECUTABLE for 'rsync' while the source resolved it; the dependency is suspected but is not confirmed until a repaired target passes with equivalent outputs. Package 'rsync' is in Ubuntu component 'main' on supported targets.",
+      "patchable": true
+    }
+  ],
+  "non_findings": [
+    {
+      "code": "TOOL_PROBED_NOT_USED",
+      "tool": "jq",
+      "note": "Target could not resolve 'jq', but no selected diagnostic implicated it in the build failure; no dependency is confirmed."
+    },
+    {
+      "code": "TOOL_PROBED_NOT_USED",
+      "tool": "python3",
+      "note": "Target could not resolve 'python3', but no selected diagnostic implicated it in the build failure; no dependency is confirmed."
+    },
+    {
+      "code": "TOOL_PROBED_NOT_USED",
+      "tool": "pip3",
+      "note": "Target could not resolve 'pip3', but no selected diagnostic implicated it in the build failure; no dependency is confirmed."
+    }
+  ],
+  "candidate_fix": {
+    "mode": "workflow-setup-step",
+    "target_runner_label": "ubuntu-26.04",
+    "source_runner_label": "ubuntu-22.04",
+    "tools": [
+      "rsync"
+    ],
+    "packages": [
+      "rsync"
+    ],
+    "package_source_notes": [
+      "Package 'rsync' is in Ubuntu component 'main': standard Ubuntu apt sources are sufficient when that component is enabled."
+    ],
+    "patch": {
+      "file_name": "candidate.patch",
+      "sha256": "97156317c6365da57c8e36ab5b97acaab6674f9ca13a62066a6cb23d42490ab4",
+      "mode": "workflow-setup-step",
+      "source_runner_label": "ubuntu-22.04",
+      "target_runner_label": "ubuntu-26.04",
+      "tools": [
+        "rsync"
+      ],
+      "packages": [
+        "rsync"
+      ],
+      "package_source_notes": [
+        "Package 'rsync' is in Ubuntu component 'main': standard Ubuntu apt sources are sufficient when that component is enabled."
+      ],
+      "empty": false,
+      "source_workflow_sha256": "2aac3d7194f9cf6d8c790529e061ec9c3b3947720eefae6d56a8e1334203d2c5",
+      "patched_workflow_sha256": "cbbde63861d0d5deae496fb5a52cf687560f67398524371d534af03db9ecfc7b"
+    },
+    "image_recipe": null,
+    "manual_workflow": {
+      "file_name": "manual-verify.yml",
+      "sha256": "c82cb158cd112d1d6d15ac902195dea76d0508ebea10799179b623cfb6eb13b0"
+    }
+  },
+  "verification": null
+}

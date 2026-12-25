@@ -1,0 +1,74 @@
+{
+  "schema_version": "undertow.export.v1",
+  "run_id": "utw-contract-001",
+  "timestamp": "2026-12-24T10:00:00Z",
+  "duration_ms": 321,
+  "platform": {
+    "os": "ubuntu",
+    "os_version": "22.04",
+    "os_pretty_name": "Ubuntu 22.04.4 LTS",
+    "architecture": "x86_64",
+    "image": "ubuntu-22.04"
+  },
+  "repository": {
+    "revision": "1111111111111111111111111111111111111111",
+    "tracked_changes": "clean"
+  },
+  "command": ["bash", "site/build.sh"],
+  "build_input_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "exit_code": 0,
+  "runner_kind": "github-hosted",
+  "events": [
+    {
+      "type": "exec",
+      "exe": "/usr/bin/rsync",
+      "argv": ["rsync", "-a", "site/src/", "site/dist/"],
+      "result": "success"
+    },
+    {
+      "type": "open",
+      "path": "/home/private/customer/secret.txt",
+      "result": "failed"
+    },
+    {
+      "type": "open",
+      "path": "/etc/os-release",
+      "result": "success"
+    },
+    {
+      "type": "exec",
+      "exe": "/tmp/private/helper",
+      "argv": ["helper", "TOKEN=super-secret-value"],
+      "result": "failed"
+    },
+    {
+      "type": "exec",
+      "exe": "ext:per-run-digest-abc123",
+      "argv": ["ext:per-run-digest-abc123"],
+      "result": "success"
+    }
+  ],
+  "tracer": {
+    "blocked": false,
+    "truncated": false
+  },
+  "complete": true,
+  "output_checks": [
+    {
+      "path": "site/dist",
+      "exists": true,
+      "file_count": 1,
+      "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "files": [
+        {
+          "path": "index.html",
+          "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "size": 12
+        }
+      ],
+      "excluded": []
+    }
+  ],
+  "stdout": "built",
+  "stderr": "token=super-secret-value"
+}

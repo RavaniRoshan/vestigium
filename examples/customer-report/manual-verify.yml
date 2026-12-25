@@ -1,0 +1,30 @@
+# Vestigium manual build verification workflow (NOT active).
+# This file lives in the report directory. Copy it into .github/workflows/
+# only after review. A real GitHub Actions run needs separate approval.
+# Read-only repository access; no Pages publishing; no inherited credentials.
+name: Vestigium manual build verification
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-build:
+    runs-on: "ubuntu-26.04"
+    timeout-minutes: 20
+    steps:
+      - name: "Checkout (read-only)"
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: "Setup Node"
+        uses: "actions/setup-node@v4"
+        with:
+          node-version: "20"
+      - name: "Ensure rsync is available"
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends rsync
+      - name: "Build site (build only)"
+        run: "bash site/build.sh"
