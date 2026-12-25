@@ -1,10 +1,26 @@
 # Vestigium
 
-Vestigium is a local Rust CLI that helps a platform engineer migrate **one GitHub Actions Linux build job** to a new runner. It captures the same build on a source runner and a target runner, compares versioned evidence records, proposes a minimal reviewable workflow patch, verifies a repaired capture against exact output checksums, and renders a self-contained offline report.
+**Trace the build. Prove the move.**
 
-The first supported journey is a static-site build that depends on `rsync`.
+Vestigium is a local Rust CLI that helps a platform engineer migrate **one GitHub Actions Linux build job** to a new runner. It captures the same build on a source runner and a target runner, compares versioned evidence, proposes the smallest reviewable workflow patch, verifies a repaired capture against exact output checksums, and writes a self-contained offline report.
 
-```
+> **v0.1.0 status:** Linux x86_64 binary · 61 automated tests passing · synthetic example report included. No customer has paid; the $350 pilot is a hypothesis. See [STATUS.md](STATUS.md).
+
+**Explore:** [Landing page](https://ravaniroshan.github.io/vestigium/) · [Run the demo](#first-run) · [Example report](https://ravaniroshan.github.io/vestigium/showcase/report.html) · [Data schema](docs/schema.md) · [Architecture decisions](docs/decisions.md) · [Pilot offer](docs/pilot.md) · [Marketing funnel](docs/marketing/funnel.md)
+
+## Why Vestigium
+
+A runner migration can fail in four very different ways: a binary is missing, the package is installed but `PATH` differs, an interpreter/launcher is wrong, or the build exits `0` but produces a different site. Vestigium keeps those cases separate instead of blaming the first scary log line.
+
+It answers three questions:
+
+1. **What changed?** Source and target records show command, exit code, resolved tools, package evidence, runner identity and output hashes.
+2. **What is the smallest safe patch?** A line-based unified diff changes only the literal `runs-on` label and one allowlisted setup step before the selected build step. It is checked with `git apply --check` in a clean temporary copy and never edits your working tree.
+3. **Did the repair actually work?** `verify` requires source pass, target failure consistent with the rule, repaired pass, common inputs/command/image, non-empty equivalent outputs, and a setup delta tied to the patch SHA-256.
+
+The core journey:
+
+```text
 vestigium init --workflow .github/workflows/pages.yml --job deploy --step 4
 vestigium capture --role source --out old.json -- bash site/build.sh
 vestigium capture --role target --out new.json -- bash site/build.sh
@@ -14,6 +30,14 @@ vestigium propose migration --target ubuntu-26.04 --out candidate.patch
 vestigium capture --role repaired --out fixed.json -- bash site/build.sh
 vestigium verify migration fixed.json --patch candidate.patch --out final
 ```
+
+### Who it is for
+
+- Platform, DevOps and build engineers moving a GitHub Actions Linux job from one Ubuntu/Linux runner image to another.
+- Teams that want a reviewable workflow diff plus an offline evidence report before changing a build job.
+- Operators who can run a build-only command on a controlled target environment and approve any real Actions run separately.
+
+It is intentionally not a fleet manager, workflow executor or deployment tool. See [Supported versions and scope](#supported-versions-and-scope-v1).
 
 ## What is delivered, and what is not claimed
 
@@ -335,6 +359,24 @@ A tradeoff: a tool that is missing on **both** source and target is intentionall
 
 **Optional prediction exercise for Roshan:** before running `make demo`, predict whether the target record’s `rsync` package state will be `false` or `null` in the controlled temp PATH. Why? Because the demo’s controlled PATH omits `dpkg-query`; the honest result is `null` with a visible uncertainty, not a fabricated “package not installed”. Run `make demo`, open `new.json`, and look at `tools[tool=rsync]`.
 
+## Documentation map
+
+| Document | Answers |
+| --- | --- |
+| [STATUS.md](STATUS.md) | What works now, exact test counts, limitations, pending decisions and next command |
+| [docs/schema.md](docs/schema.md) | Versioned JSON contracts, report directory contents, hashes, exit codes |
+| [docs/decisions.md](docs/decisions.md) | Product choices, alternatives, reasons and reversal costs |
+| [docs/pilot.md](docs/pilot.md) | Proposed $350 pilot scope, delivery checklist, pricing experiment and outreach draft |
+| [docs/marketing/funnel.md](docs/marketing/funnel.md) | Funnel stages, channel portfolio, cadence, scorecard and offer path |
+| [docs/marketing/positioning.md](docs/marketing/positioning.md) | Positioning canvas: alternatives, unique attributes, beachhead and onlyness statement |
+| [docs/marketing/message-house.md](docs/marketing/message-house.md) | Tagline, pillars, proof points and per-channel angles |
+| [docs/marketing/channel-posts.md](docs/marketing/channel-posts.md) | Ready-to-post copy for Show HN, Reddit, dev.to, LinkedIn and X |
+| [docs/marketing/outreach.md](docs/marketing/outreach.md) | Direct outreach templates, qualification checklist and objection handling |
+| [docs/index.html](docs/index.html) | Static landing page (served by GitHub Pages) |
+| [examples/customer-report/report.html](examples/customer-report/report.html) | Synthetic, visibly labelled example of the offline report |
+| [CHANGELOG.md](CHANGELOG.md) | Release history |
+| [THIRD_PARTY.md](THIRD_PARTY.md) | Asset and dependency license inventory |
+
 ## Supported versions and scope (v1)
 
 - One job defined in one workflow file.
@@ -348,7 +390,15 @@ A tradeoff: a tool that is missing on **both** source and target is intentionall
 
 ### Install, package and uninstall
 
-`make package` creates `dist/vestigium-0.1.0-linux-x86_64.tar.gz` plus SHA-256 files. To install from the tarball:
+From a checkout, the shortest way to build and install is:
+
+```bash
+make package
+# or: cargo build --release --locked --offline
+./target/release/vestigium --version
+```
+
+`make package` creates `dist/vestigium-0.1.0-linux-x86_64.tar.gz` plus SHA-256 files. Release artifacts are also published at <https://github.com/RavaniRoshan/vestigium/releases>. To install from the tarball:
 
 ```bash
 tar -xzf dist/vestigium-0.1.0-linux-x86_64.tar.gz

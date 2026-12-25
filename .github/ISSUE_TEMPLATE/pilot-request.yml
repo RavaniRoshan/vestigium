@@ -1,0 +1,92 @@
+name: Pilot request
+description: Request the fixed-scope $350 Vestigium migration pilot (up to three related jobs, one repo, one old/new Linux image pair, one patch revision).
+title: "[Pilot] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for your interest in the Vestigium pilot. Please do not paste secrets or raw private logs.
+        The local CLI is free: https://github.com/RavaniRoshan/vestigium
+        Pilot scope and pricing are an experiment: https://github.com/RavaniRoshan/vestigium/blob/main/docs/pilot.md
+  - type: input
+    id: repo
+    attributes:
+      label: Repository URL
+      description: Public URL, or say "private" and share access later.
+      placeholder: https://github.com/org/repo
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Commit / revision
+      description: The exact commit with a clean tracked checkout that reproduces the baseline.
+      placeholder: 40-character git SHA
+    validations:
+      required: true
+  - type: input
+    id: job
+    attributes:
+      label: Workflow path, job id and selected step
+      placeholder: .github/workflows/pages.yml, job deploy, step 4 (one-based)
+    validations:
+      required: true
+  - type: input
+    id: old_label
+    attributes:
+      label: Source runner label
+      placeholder: ubuntu-22.04
+    validations:
+      required: true
+  - type: input
+    id: new_label
+    attributes:
+      label: Target runner label
+      placeholder: ubuntu-26.04
+    validations:
+      required: true
+  - type: input
+    id: build_command
+    attributes:
+      label: Build-only command
+      description: The explicit argv that builds the site without deploying or publishing.
+      placeholder: bash site/build.sh
+    validations:
+      required: true
+  - type: input
+    id: output_dir
+    attributes:
+      label: Declared output directory
+      placeholder: site/dist
+    validations:
+      required: true
+  - type: dropdown
+    id: target_env
+    attributes:
+      label: Controlled target environment
+      description: Where can the build-only command be run on the target image?
+      options:
+        - Disposable container
+        - Disposable VM / image
+        - Customer-controlled GitHub Actions runner
+        - Not sure yet
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Baseline confirmations
+      options:
+        - label: The baseline is reproducible from a clean checkout of one commit.
+          required: true
+        - label: I understand Vestigium never deploys or publishes, and a real GitHub Actions run needs separate approval.
+          required: true
+        - label: I understand verification from local/emulated captures is build-command evidence, not a hosted-runner workflow run.
+          required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: What changed / what failed?
+      description: Error messages, exit code and whether the build exited 0 with different output.
+    validations:
+      required: true

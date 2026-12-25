@@ -70,8 +70,8 @@ Notable named tests:
 
 ### `make package` — exit 0
 
-- Artifact: `/home/shiva/savent/dist/vestigium-0.1.0-linux-x86_64.tar.gz` (972 KiB)
-- SHA-256: `641e25873712b8acbe6045fd958e05bdc0c19e345ffb6f3703211fc6919116c4`
+- Artifact: `/home/shiva/savent/dist/vestigium-0.1.0-linux-x86_64.tar.gz` (974 KiB)
+- SHA-256: `bebcf48621a4a298ffcbcf2068037c7c2079174fcf9f5fbc790865cfb06ad4e2`
 - `sha256sum -c vestigium-0.1.0-linux-x86_64.tar.gz.sha256` → `OK`
 - `sha256sum -c vestigium-0.1.0-linux-x86_64.vestigium.sha256` → `OK`
 
