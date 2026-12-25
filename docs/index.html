@@ -4,360 +4,905 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Vestigium is a local Rust CLI that captures a GitHub Actions Linux build on source and target runners, proposes a minimal validated workflow patch, and verifies the repair against exact output checksums.">
-  <meta name="color-scheme" content="dark light">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f2eee5">
   <title>Vestigium — Trace the build. Prove the move.</title>
   <style>
     :root {
-      --bg: #08111f;
-      --panel: #0e1b2e;
-      --panel-2: #13253d;
-      --ink: #e9f1fa;
-      --muted: #9fb2c8;
-      --line: #27405d;
-      --accent: #7ee2b8;
-      --accent-2: #ffd166;
-      --danger: #ff8f8f;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-      --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --paper: #f2eee5;
+      --surface: #faf7f0;
+      --ink: #161a17;
+      --muted: #58615b;
+      --line: #cbc3b4;
+      --line-strong: #9e9585;
+      --green: #0b6b4f;
+      --green-soft: #dcece3;
+      --amber: #8a4b0f;
+      --amber-soft: #f3e4cb;
+      --red: #9d2a26;
+      --red-soft: #f3dfdb;
+      --focus: #b64210;
+      --terminal: #101512;
+      --terminal-2: #171e19;
+      --terminal-ink: #e6eee8;
+      --terminal-muted: #9fb0a5;
+      --terminal-green: #8fe3bd;
+      --terminal-amber: #ffd166;
+      --terminal-red: #ff9b95;
+      --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+      --font-sans: "IBM Plex Sans", "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+      --shell: min(1180px, calc(100% - 3rem));
+      --space-1: .35rem;
+      --space-2: .65rem;
+      --space-3: 1rem;
+      --space-4: 1.5rem;
+      --space-5: 2.25rem;
+      --space-6: 3.5rem;
+      --space-7: 5rem;
     }
+
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; scroll-padding-top: 1.25rem; }
     body {
       margin: 0;
-      background: radial-gradient(1100px 520px at 75% -10%, #17385b 0%, transparent 60%), var(--bg);
+      background:
+        linear-gradient(to bottom, rgba(22, 26, 23, .035) 1px, transparent 1px) 0 0 / 100% 32px,
+        var(--paper);
       color: var(--ink);
-      font-family: var(--sans);
+      font-family: var(--font-sans);
+      font-size: 17px;
+      line-height: 1.58;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+    @media (max-width: 600px) { body { font-size: 16px; } }
+    ::selection { background: var(--terminal-green); color: var(--terminal); }
+    a { color: var(--green); text-underline-offset: .18em; text-decoration-thickness: 1px; }
+    a:hover { color: var(--ink); }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    h1, h2, h3, p, dl, dd, ol, ul { margin-top: 0; }
+    h1, h2, h3 { text-wrap: balance; }
+    code, pre, .mono { font-family: var(--font-mono); }
+    :not(pre) > code {
+      background: rgba(22, 26, 23, .055);
+      border: 1px solid rgba(22, 26, 23, .11);
+      border-radius: 2px;
+      padding: .07em .3em;
+      font-size: .86em;
+      overflow-wrap: anywhere;
+    }
+    .shell { width: var(--shell); margin-inline: auto; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+    .skip-link {
+      position: absolute; left: 1rem; top: -4rem; z-index: 100;
+      background: var(--ink); color: var(--surface); padding: .7rem 1rem;
+      text-decoration: none; font-weight: 700;
+    }
+    .skip-link:focus { top: 1rem; }
+
+    /* ---------- Masthead ---------- */
+    .masthead {
+      border-bottom: 1px solid var(--line);
+      background: rgba(242, 238, 229, .92);
+    }
+    .masthead-inner {
+      min-height: 4.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem 2rem;
+      flex-wrap: wrap;
+      padding-block: .65rem;
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: .65rem;
+      color: var(--ink); text-decoration: none; min-height: 44px;
+    }
+    .brand:hover { color: var(--ink); }
+    .brand-name { font-weight: 800; font-size: 1.12rem; letter-spacing: -.01em; }
+    .brand-ver { font-family: var(--font-mono); font-size: .74rem; color: var(--muted); }
+    .masthead nav { display: flex; align-items: center; gap: .25rem 1.15rem; flex-wrap: wrap; }
+    .masthead nav a {
+      color: var(--ink); text-decoration: none; font-size: .86rem; font-weight: 600;
+      padding-block: .55rem; min-height: 2.75rem; display: inline-flex; align-items: center;
+      border-bottom: 2px solid transparent; transition: border-color .15s ease, color .15s ease;
+    }
+    .masthead nav a:hover { border-color: var(--green); color: var(--green); }
+    .nav-github {
+      border: 1px solid var(--ink) !important;
+      padding-inline: .8rem !important;
+      min-height: 2.5rem !important;
+      gap: .35rem;
+    }
+    .nav-github:hover { background: var(--ink); color: var(--paper) !important; border-color: var(--ink) !important; }
+
+    /* ---------- Hero ---------- */
+    .hero { padding-top: clamp(2.5rem, 6vw, 5.5rem); }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr);
+      gap: clamp(2rem, 4vw, 4rem);
+      align-items: center;
+    }
+    .eyebrow {
+      display: flex; align-items: center; gap: .7rem; flex-wrap: wrap;
+      font-family: var(--font-mono); font-size: .74rem; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--green); font-weight: 600;
+      margin-bottom: 1.3rem;
+    }
+    .eyebrow .slash { color: var(--line-strong); }
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.55rem, 8.6vw, 6.6rem);
+      line-height: .91;
+      letter-spacing: -.045em;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      overflow-wrap: break-word;
+    }
+    h1 em { font-style: italic; color: var(--green); }
+    .lead {
+      font-size: clamp(1.04rem, 1.8vw, 1.24rem);
       line-height: 1.55;
+      color: #343b36;
+      max-width: 61ch;
+      margin-bottom: 1.7rem;
     }
-    a { color: var(--accent); text-underline-offset: 3px; }
-    a:hover { color: #b6f4dc; }
-    .wrap { width: min(1120px, calc(100% - 2rem)); margin: 0 auto; }
-    header.site {
-      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-      padding: 1.1rem 0; border-bottom: 1px solid var(--line);
+    .lead strong { color: var(--ink); }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.4rem; margin-bottom: 2rem; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: .55rem;
+      min-height: 48px; padding: .7rem 1.05rem;
+      border: 2px solid var(--ink); border-radius: 2px;
+      font-weight: 700; font-size: .92rem; line-height: 1.15;
+      text-decoration: none; touch-action: manipulation;
+      transition: background-color .16s ease, color .16s ease, transform .16s ease, box-shadow .16s ease;
+      cursor: pointer;
     }
-    .brand { display: flex; align-items: center; gap: .65rem; text-decoration: none; color: var(--ink); font-weight: 800; letter-spacing: .02em; font-size: 1.08rem; }
-    .mark {
-      width: 2rem; height: 2rem; border-radius: 50%;
-      display: inline-grid; place-items: center;
-      background: linear-gradient(145deg, var(--accent), #2c8f75);
-      color: #04140f; font-weight: 900; font-family: Georgia, serif;
-      box-shadow: 0 0 0 3px rgba(126, 226, 184, .14);
+    .button:hover { transform: translateY(-1px); }
+    .button:active { transform: translateY(0); }
+    .button-primary { background: var(--ink); color: var(--paper); box-shadow: 4px 4px 0 var(--green); }
+    .button-primary:hover { background: var(--green); border-color: var(--green); color: #fff; box-shadow: 4px 4px 0 var(--ink); }
+    .text-link {
+      display: inline-flex; align-items: center; gap: .35rem;
+      min-height: 44px; font-weight: 700; text-decoration: underline;
+      text-decoration-thickness: 1px; text-underline-offset: .22em;
     }
-    nav.top { display: flex; flex-wrap: wrap; gap: 1rem; font-size: .9rem; }
-    nav.top a { color: var(--muted); text-decoration: none; }
-    nav.top a:hover { color: var(--ink); }
-    .hero { padding: 4rem 0 2.5rem; display: grid; grid-template-columns: 1.05fr .95fr; gap: 2.5rem; align-items: center; }
-    .eyebrow { display: inline-flex; align-items: center; gap: .5rem; font-family: var(--mono); font-size: .76rem; color: var(--accent); text-transform: uppercase; letter-spacing: .12em; margin: 0 0 .9rem; }
-    .eyebrow::before { content: ""; width: 1.6rem; height: 1px; background: var(--accent); display: inline-block; }
-    h1 { font-size: clamp(2.5rem, 6vw, 4.6rem); line-height: .98; letter-spacing: -.045em; margin: 0 0 1.2rem; font-weight: 850; }
-    h1 span { color: var(--accent); }
-    .lead { font-size: 1.12rem; color: #c8d7e8; max-width: 38rem; margin: 0 0 1.5rem; }
-    .cta-row { display: flex; flex-wrap: wrap; gap: .8rem; margin: 1.4rem 0 1.1rem; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; padding: .72rem 1.05rem; border-radius: 7px; font-weight: 700; text-decoration: none; border: 1px solid transparent; font-size: .94rem; }
-    .btn.primary { background: var(--accent); color: #04140f; }
-    .btn.primary:hover { background: #a7f0d4; color: #04140f; }
-    .btn.secondary { border-color: var(--line); color: var(--ink); background: rgba(14, 27, 46, .65); }
-    .btn.secondary:hover { border-color: var(--accent); color: var(--ink); }
-    .btn.ghost { color: var(--muted); padding-inline: .4rem; }
-    .trust { display: flex; flex-wrap: wrap; gap: .5rem .9rem; color: var(--muted); font-size: .82rem; margin: 0; padding: 0; list-style: none; }
-    .trust li::before { content: "• "; color: var(--accent); }
+    .fact-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 0;
+    }
+    .fact-strip > div { padding: .8rem .75rem .8rem 0; }
+    .fact-strip > div + div { padding-left: .75rem; border-left: 1px solid var(--line); }
+    .fact-strip dt {
+      font-family: var(--font-mono); font-size: .66rem; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: .2rem;
+    }
+    .fact-strip dd { margin: 0; font-family: var(--font-mono); font-size: .82rem; font-weight: 600; }
+
+    /* ---------- Terminal exhibit ---------- */
+    .hero-exhibit { min-width: 0; }
+    .exhibit-label, .diff-head, .terminal-bar {
+      font-family: var(--font-mono); font-size: .7rem; letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .exhibit-label {
+      display: flex; justify-content: space-between; gap: 1rem;
+      color: var(--muted); margin-bottom: .45rem;
+    }
+    .exhibit-label span:first-child { color: var(--ink); font-weight: 700; }
     .terminal {
-      background: #050b14; border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
-      box-shadow: 0 22px 60px rgba(0, 0, 0, .38);
+      background: var(--terminal);
+      color: var(--terminal-ink);
+      border: 1px solid #000;
+      box-shadow: 10px 10px 0 rgba(22, 26, 23, .12);
+      overflow: hidden;
     }
-    .terminal-bar { display: flex; align-items: center; gap: .45rem; padding: .65rem .8rem; background: #0b1625; border-bottom: 1px solid var(--line); color: var(--muted); font-family: var(--mono); font-size: .74rem; }
-    .dot { width: .62rem; height: .62rem; border-radius: 50%; display: inline-block; background: #3d5572; }
-    .dot.a { background: #ff6b6b; } .dot.b { background: #ffd166; } .dot.c { background: #7ee2b8; }
-    pre { margin: 0; padding: 1rem 1.1rem; overflow-x: auto; font-family: var(--mono); font-size: .82rem; line-height: 1.55; color: #d8e5f3; }
-    pre .prompt { color: var(--accent); }
-    pre .dim { color: #6f849c; }
-    pre .ok { color: var(--accent); }
-    pre .warn { color: var(--accent-2); }
-    pre .bad { color: var(--danger); }
-    pre .add { color: var(--accent); }
-    pre .del { color: var(--danger); }
-    section { padding: 2.7rem 0; border-top: 1px solid rgba(39, 64, 93, .65); }
-    .section-head { max-width: 48rem; margin-bottom: 1.4rem; }
-    .kicker { font-family: var(--mono); font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 0 0 .5rem; }
-    h2 { font-size: clamp(1.6rem, 3vw, 2.25rem); line-height: 1.1; letter-spacing: -.025em; margin: 0 0 .55rem; }
-    h3 { margin: 0 0 .35rem; font-size: 1.04rem; }
-    p { margin: .35rem 0; }
-    .muted { color: var(--muted); }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .9rem; }
-    .card { background: linear-gradient(180deg, rgba(19, 37, 61, .82), rgba(14, 27, 46, .82)); border: 1px solid var(--line); border-radius: 10px; padding: 1.05rem 1.1rem; }
-    .card .tag { font-family: var(--mono); font-size: .71rem; color: var(--accent-2); letter-spacing: .06em; }
-    .card p { color: var(--muted); font-size: .9rem; }
-    .card strong { color: var(--ink); }
-    .case { border-left: 4px solid var(--danger); }
-    .case.good { border-left-color: var(--accent); }
-    .case.warn { border-left-color: var(--accent-2); }
-    .flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; counter-reset: step; }
-    .flow .step { position: relative; padding-top: 2.5rem; }
-    .flow .step::before { counter-increment: step; content: counter(step); position: absolute; top: .9rem; left: 1.1rem; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--accent); color: #04140f; display: grid; place-items: center; font-weight: 900; font-size: .8rem; }
-    table { width: 100%; border-collapse: collapse; font-size: .89rem; background: rgba(8, 17, 31, .55); border: 1px solid var(--line); }
-    th, td { text-align: left; vertical-align: top; padding: .6rem .7rem; border-bottom: 1px solid var(--line); }
-    th { color: var(--muted); font-size: .73rem; text-transform: uppercase; letter-spacing: .07em; background: #0c1a2c; }
-    td code { color: #c8f7e3; }
-    .callout { border: 1px solid var(--line); border-left: 4px solid var(--accent-2); background: rgba(255, 209, 102, .06); border-radius: 8px; padding: .9rem 1rem; color: #e7dcc2; font-size: .92rem; }
-    .cta-band { margin: 1rem 0 0; padding: 1.4rem; border: 1px solid var(--accent); border-radius: 12px; background: linear-gradient(135deg, rgba(126, 226, 184, .12), rgba(14, 27, 46, .9)); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
-    .cta-band h2 { margin: 0 0 .25rem; font-size: clamp(1.35rem, 2.6vw, 1.9rem); }
-    .cta-band p { margin: 0; color: var(--muted); }
-    footer.site { padding: 1.6rem 0 2.6rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; align-items: center; justify-content: space-between; }
-    footer.site a { color: var(--muted); }
-    code { font-family: var(--mono); font-size: .88em; }
-    :not(pre) > code { background: rgba(126, 226, 184, .08); border: 1px solid rgba(126, 226, 184, .16); border-radius: 4px; padding: .05em .28em; color: #c8f7e3; }
-    @media (max-width: 900px) {
-      .hero { grid-template-columns: 1fr; padding-top: 2.5rem; gap: 1.5rem; }
-      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .grid-3, .flow { grid-template-columns: 1fr; }
+    .terminal-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: .6rem .85rem; background: var(--terminal-2);
+      border-bottom: 1px solid #2a352d; color: var(--terminal-muted);
+      text-transform: none; letter-spacing: .02em;
     }
-    @media (max-width: 620px) {
-      .grid-2, .grid-4 { grid-template-columns: 1fr; }
-      header.site { align-items: flex-start; flex-direction: column; }
-      .cta-row { flex-direction: column; align-items: stretch; }
+    .terminal-title { color: var(--terminal-green); }
+    .terminal pre {
+      margin: 0; padding: 1.05rem 1rem 1.15rem;
+      overflow-x: auto; font-size: .78rem; line-height: 1.65;
+      tab-size: 2; color: var(--terminal-ink);
+    }
+    .t-prompt { color: var(--terminal-green); font-weight: 700; }
+    .t-comment { color: #7f9487; }
+    .t-dim { color: var(--terminal-muted); }
+    .t-ok { color: var(--terminal-green); font-weight: 700; }
+    .t-fail { color: var(--terminal-red); font-weight: 700; }
+    .t-warn { color: var(--terminal-amber); font-weight: 700; }
+    .exhibit-caption { color: var(--muted); font-size: .78rem; margin: .8rem 0 0; }
+
+    .ticker {
+      margin-top: clamp(2.5rem, 5vw, 4rem);
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--ink);
+      padding: .62rem 0;
+      font-family: var(--font-mono);
+      font-size: .68rem;
+      letter-spacing: .14em;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ---------- Shared section structure ---------- */
+    .band { padding-block: clamp(3.5rem, 7vw, 6.5rem); border-bottom: 1px solid var(--line); }
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, .34fr) minmax(0, .66fr);
+      gap: clamp(2rem, 5vw, 5rem);
+      align-items: start;
+    }
+    .section-num {
+      font-family: var(--font-mono);
+      font-size: .76rem;
+      letter-spacing: .14em;
+      color: var(--green);
+      margin-bottom: .9rem;
+    }
+    .section-num::before { content: "§ "; color: var(--line-strong); }
+    .section-rail h2, .truth-head h2, .demo-copy h2, .faq-head h2 {
+      font-family: var(--font-display);
+      font-size: clamp(2.05rem, 4.5vw, 3.75rem);
+      line-height: .98;
+      letter-spacing: -.035em;
+      margin-bottom: 1rem;
+    }
+    .section-deck { color: var(--muted); font-size: 1rem; max-width: 34ch; margin-bottom: 1.3rem; }
+
+    /* ---------- Case files ---------- */
+    .case-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0;
+      border-top: 2px solid var(--ink);
+      border-left: 1px solid var(--line);
+    }
+    .case {
+      padding: 1.25rem 1.3rem 1.3rem;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: rgba(250, 247, 240, .58);
+      min-width: 0;
+    }
+    .case-top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: .75rem; flex-wrap: wrap; margin-bottom: .85rem;
+    }
+    .case-no {
+      font-family: var(--font-mono); font-size: .7rem; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .rule {
+      font-family: var(--font-mono); font-size: .68rem; letter-spacing: .02em;
+      padding: .14rem .38rem; border: 1px solid currentColor; white-space: nowrap;
+    }
+    .rule.green { color: var(--green); }
+    .rule.amber { color: var(--amber); }
+    .rule.red { color: var(--red); }
+    .case h3 {
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      line-height: 1.08;
+      letter-spacing: -.02em;
+      margin-bottom: .55rem;
+    }
+    .case p { font-size: .9rem; color: #3d4540; margin-bottom: .7rem; }
+    .case p:last-child { margin-bottom: 0; }
+    .case-foot {
+      display: flex; align-items: baseline; gap: .45rem;
+      font-family: var(--font-mono); font-size: .72rem; color: var(--ink) !important;
+      border-top: 1px dotted var(--line-strong); padding-top: .6rem;
+    }
+    .case-foot .mark {
+      display: inline-grid; place-items: center; width: 1.05rem; height: 1.05rem;
+      font-size: .7rem; font-weight: 800; border: 1px solid currentColor; flex: 0 0 auto;
+    }
+    .mark.green { color: var(--green); }
+    .mark.amber { color: var(--amber); }
+    .mark.red { color: var(--red); }
+
+    /* ---------- Proof ledger ---------- */
+    .state-list { border-top: 2px solid var(--ink); margin-bottom: 0; }
+    .state-list > div {
+      display: grid; grid-template-columns: 8.4rem minmax(0, 1fr);
+      gap: 1rem; padding: .7rem 0; border-bottom: 1px solid var(--line);
+    }
+    .state-list dt { margin: 0; }
+    .state-list dd { margin: 0; color: var(--muted); font-size: .86rem; }
+    .state-list code { color: var(--ink); background: transparent; border: 0; padding: 0; font-weight: 700; }
+
+    .proof-panel { border: 1px solid var(--ink); background: var(--surface); min-width: 0; }
+    .proof-head, .diff-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: .7rem .9rem; background: var(--ink); color: var(--paper);
+    }
+    .proof-head span:last-child { color: var(--terminal-amber); }
+    .table-wrap { overflow-x: auto; }
+    .ledger { width: 100%; border-collapse: collapse; font-size: .8rem; }
+    .ledger th, .ledger td {
+      text-align: left; vertical-align: top; padding: .68rem .85rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .ledger thead th {
+      font-family: var(--font-mono); font-size: .64rem; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--muted); background: #efeae0;
+    }
+    .ledger tbody th { font-weight: 500; white-space: nowrap; }
+    .ledger tbody th code { background: transparent; border: 0; padding: 0; font-size: .76rem; }
+    .ledger tr:last-child th, .ledger tr:last-child td { border-bottom: 0; }
+    .verdict {
+      display: inline-block; font-family: var(--font-mono); font-weight: 700;
+      font-size: .71rem; letter-spacing: .04em; padding: .08rem .34rem;
+      border: 1px solid currentColor; white-space: nowrap;
+    }
+    .verdict.ok { color: var(--green); background: var(--green-soft); }
+    .verdict.fail { color: var(--red); background: var(--red-soft); }
+    .verdict.warn { color: var(--amber); background: var(--amber-soft); }
+    .verdict.neutral { color: var(--muted); background: #ebe6dc; }
+
+    .reject-note {
+      margin-top: 1.2rem; border: 1px solid var(--red);
+      background: #fbf3f0; padding: 1rem 1.05rem;
+    }
+    .reject-head {
+      display: flex; align-items: center; gap: .7rem; flex-wrap: wrap;
+      font-weight: 700; margin-bottom: .65rem; font-size: .86rem;
+    }
+    .reject-note pre {
+      margin: 0; overflow-x: auto; font-size: .74rem; line-height: 1.55;
+      color: #3a1e1b; white-space: pre-wrap; overflow-wrap: anywhere;
+    }
+    .hash-strip {
+      margin-top: 1.2rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1px; background: var(--line); border: 1px solid var(--line);
+    }
+    .hash-item { background: var(--surface); padding: .75rem .85rem; min-width: 0; }
+    .hash-item span {
+      display: block; font-family: var(--font-mono); font-size: .64rem;
+      letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .25rem;
+    }
+    .hash-item code {
+      background: transparent; border: 0; padding: 0; font-size: .7rem;
+      overflow-wrap: anywhere; word-break: break-all; color: var(--green);
+    }
+
+    /* ---------- Patch ---------- */
+    .patch-rules { padding-left: 1.15rem; margin-bottom: 0; }
+    .patch-rules li { margin-bottom: .75rem; color: #343b36; font-size: .93rem; padding-left: .2rem; }
+    .patch-rules li::marker { font-family: var(--font-mono); font-size: .76rem; color: var(--green); }
+    .patch-rules strong { color: var(--ink); }
+    .diff-panel { border: 1px solid #000; background: var(--terminal); box-shadow: 10px 10px 0 rgba(22, 26, 23, .1); min-width: 0; }
+    .diff-head { background: #1a221c; border-bottom: 1px solid #2a352d; color: var(--terminal-muted); text-transform: none; letter-spacing: .02em; }
+    .diff-head span:first-child { color: var(--terminal-green); font-weight: 700; }
+    .diff {
+      margin: 0; padding: .85rem 0 .95rem; overflow-x: auto;
+      font-size: .76rem; line-height: 1.62; color: var(--terminal-ink);
+    }
+    .dl { display: block; white-space: pre; min-height: 1.62em; padding-right: 1rem; }
+    .ln {
+      display: inline-block; width: 2.7rem; padding-right: .8rem; margin-right: .8rem;
+      text-align: right; color: #687b6f; border-right: 1px solid #2a352d;
+      user-select: none; -webkit-user-select: none;
+    }
+    .dctx { color: #c5d1c8; }
+    .dadd { color: var(--terminal-green); background: rgba(143, 227, 189, .07); }
+    .ddel { color: var(--terminal-red); background: rgba(255, 155, 149, .07); }
+    .dhunk { color: var(--terminal-amber); }
+    .dmeta { color: #8aa093; }
+
+    /* ---------- Truth stamps ---------- */
+    .band-truth { background: #eae5da; }
+    .truth-head { max-width: 50rem; margin-bottom: 2rem; }
+    .truth-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+    .truth-card {
+      border: 1px solid var(--ink); background: var(--surface);
+      padding: 1.15rem 1.15rem 1.25rem; min-width: 0;
+    }
+    .stamp {
+      display: inline-block; font-family: var(--font-mono); font-size: .68rem;
+      letter-spacing: .08em; font-weight: 700; padding: .24rem .48rem;
+      border: 2px solid currentColor; color: var(--green); margin-bottom: .9rem;
+      transform: rotate(-1.2deg);
+    }
+    .stamp.amber { color: var(--amber); }
+    .stamp.red { color: var(--red); }
+    .truth-card h3 { font-family: var(--font-display); font-size: 1.35rem; line-height: 1.1; margin-bottom: .55rem; }
+    .truth-card p { font-size: .88rem; color: var(--muted); margin-bottom: 0; }
+
+    /* ---------- Demo / Pilot ---------- */
+    .band-demo { background: var(--ink); color: var(--paper); border-bottom: 0; }
+    .band-demo :focus-visible { outline-color: var(--terminal-amber); }
+    .demo-grid {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: clamp(2rem, 5vw, 5rem); align-items: start;
+    }
+    .section-num.light { color: var(--terminal-green); }
+    .section-num.light::before { color: #60726a; }
+    .demo-copy h2 { color: var(--paper); }
+    .demo-deck { color: #b9c7be; max-width: 47ch; margin-bottom: 1.5rem; }
+    .demo-deck code { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.16); color: var(--terminal-green); }
+    .demo-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: 2rem; }
+    .button-light { background: var(--paper); color: var(--ink); border-color: var(--paper); box-shadow: 4px 4px 0 var(--terminal-green); }
+    .button-light:hover { background: var(--terminal-green); border-color: var(--terminal-green); color: var(--ink); box-shadow: 4px 4px 0 var(--paper); }
+    .button-outline-light { background: transparent; color: var(--paper); border-color: #71837a; }
+    .button-outline-light:hover { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+    .pilot-box {
+      border: 1px solid #52645a; border-left: 3px solid var(--terminal-green);
+      padding: 1rem 1.1rem; background: rgba(255, 255, 255, .03);
+    }
+    .pilot-kicker {
+      font-family: var(--font-mono); font-size: .68rem; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--terminal-green); margin-bottom: .45rem;
+    }
+    .pilot-box p { color: #cbd7cf; font-size: .9rem; }
+    .pilot-box p:last-child { margin-bottom: 0; }
+    .pilot-box strong { color: var(--paper); }
+    .text-link.light { color: var(--terminal-green); }
+    .text-link.light:hover { color: var(--paper); }
+    .demo-terminal pre { font-size: .8rem; }
+    .demo-terminal .t-prompt { color: var(--terminal-green); }
+    .prereq { color: #92a39a; font-size: .76rem; margin-top: .75rem; }
+
+    /* ---------- FAQ ---------- */
+    .faq { border-top: 2px solid var(--ink); }
+    .faq details { border-bottom: 1px solid var(--line); }
+    .faq summary {
+      list-style: none; cursor: pointer; min-height: 58px;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: .95rem .1rem; font-weight: 700; font-size: .98rem;
+      touch-action: manipulation;
+    }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after {
+      content: "+"; font-family: var(--font-mono); font-size: 1.2rem;
+      color: var(--green); flex: 0 0 auto;
+    }
+    .faq details[open] summary::after { content: "−"; }
+    .faq details[open] summary { color: var(--green); }
+    .faq .answer { padding: 0 .1rem 1rem; color: #3d4540; font-size: .92rem; max-width: 68ch; }
+    .faq .answer p:last-child { margin-bottom: 0; }
+
+    /* ---------- Footer ---------- */
+    .footer { background: #eae5da; padding-block: 2.4rem 2.8rem; }
+    .footer-grid {
+      display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: 1.5rem 3rem; align-items: start;
+    }
+    .footer-brand { display: flex; align-items: center; gap: .65rem; font-weight: 800; font-size: 1.1rem; }
+    .footer p { color: var(--muted); font-size: .82rem; margin-bottom: .35rem; }
+    .footer nav { display: flex; flex-wrap: wrap; gap: .45rem 1.1rem; justify-content: flex-end; font-size: .82rem; }
+    .footer nav a { color: var(--ink); text-decoration: none; border-bottom: 1px solid transparent; padding-block: .25rem; display: inline-block; }
+    .footer nav a:hover { border-color: var(--green); color: var(--green); }
+    .footer-legal { margin-top: 1.5rem; padding-top: .9rem; border-top: 1px solid var(--line); font-family: var(--font-mono); font-size: .68rem; color: var(--muted); display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+
+    /* ---------- Subdued entrances ---------- */
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .hero-copy > *, .hero-exhibit { animation: rise .52s ease-out both; }
+    .hero-copy > :nth-child(2) { animation-delay: 60ms; }
+    .hero-copy > :nth-child(3) { animation-delay: 120ms; }
+    .hero-copy > :nth-child(4) { animation-delay: 180ms; }
+    .hero-copy > :nth-child(5) { animation-delay: 240ms; }
+    .hero-exhibit { animation-delay: 120ms; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid, .split, .demo-grid, .footer-grid { grid-template-columns: minmax(0, 1fr); }
+      .section-deck { max-width: 58ch; }
+      .truth-grid { grid-template-columns: minmax(0, 1fr); }
+      .hero-exhibit { max-width: 760px; }
+      .footer nav { justify-content: flex-start; }
+    }
+    @media (max-width: 720px) {
+      :root { --shell: calc(100% - 2rem); }
+      .case-grid { grid-template-columns: minmax(0, 1fr); }
+      .terminal pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+      .ledger, .ledger tbody, .ledger tr, .ledger th, .ledger td { display: block; width: 100%; }
+      .ledger thead { display: none; }
+      .ledger tr { padding: .75rem .85rem; border-bottom: 1px solid var(--line); }
+      .ledger tr:last-child { border-bottom: 0; }
+      .ledger tbody th { white-space: normal; padding: 0 0 .35rem; border: 0; font-family: var(--font-mono); }
+      .ledger tbody td { border: 0; padding: .12rem 0; display: flex; align-items: baseline; gap: .5rem; }
+      .ledger tbody td::before {
+        content: attr(data-label); flex: 0 0 4.6rem;
+        font-family: var(--font-mono); font-size: .62rem; letter-spacing: .07em;
+        text-transform: uppercase; color: var(--muted);
+      }
+      .fact-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .fact-strip > div:nth-child(3) { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
+      .fact-strip > div:nth-child(4) { border-top: 1px solid var(--line); }
+      .state-list > div { grid-template-columns: 1fr; gap: .1rem; }
+      .hash-strip { grid-template-columns: minmax(0, 1fr); }
+      .masthead nav a:not(.nav-github) { display: none; }
+      .ticker { font-size: .62rem; letter-spacing: .1em; }
+    }
+    @media print {
+      body { background: #fff; color: #000; }
+      .masthead nav, .hero-actions, .demo-actions, .skip-link { display: none; }
+      .band { padding-block: 1.5rem; }
+      .terminal, .diff-panel { box-shadow: none; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header class="site">
-      <a class="brand" href="#top"><span class="mark">V</span> Vestigium</a>
-      <nav class="top" aria-label="Primary">
-        <a href="#problem">The problem</a>
-        <a href="#how">How it works</a>
-        <a href="#evidence">Evidence</a>
-        <a href="https://github.com/RavaniRoshan/vestigium" rel="noopener">GitHub</a>
-        <a href="https://github.com/RavaniRoshan/vestigium/releases" rel="noopener">Release</a>
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="brand" href="#top" aria-label="Vestigium home">
+        <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+          <rect x="1" y="1" width="26" height="26" rx="2" fill="#0b6b4f"/>
+          <path d="M7 8h14M7 13h10M7 18h14" stroke="#faf7f0" stroke-width="2"/>
+          <circle cx="20.5" cy="13" r="1.7" fill="#ffd166"/>
+        </svg>
+        <span class="brand-name">Vestigium</span>
+        <span class="brand-ver">v0.1.0</span>
+      </a>
+      <nav aria-label="Primary">
+        <a href="#failure">The failure</a>
+        <a href="#proof">The proof</a>
+        <a href="#patch">The patch</a>
+        <a href="showcase/report.html">Report</a>
         <a href="#pilot">Pilot</a>
+        <a class="nav-github" href="https://github.com/RavaniRoshan/vestigium" rel="noopener">
+          GitHub
+          <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3 8h9M8 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"/>
+          </svg>
+        </a>
       </nav>
-    </header>
+    </div>
+  </header>
 
-    <main id="top">
-      <div class="hero">
+  <main id="content">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="shell hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span>Evidence-first runner migration</span><span class="slash">/</span><span>v0.1.0</span></p>
+          <h1 id="hero-title">Trace the build.<br><em>Prove the move.</em></h1>
+          <p class="lead">A local Rust CLI for moving <strong>one GitHub Actions Linux build job</strong> to a new runner. It captures source and target, separates what was observed from what is merely suspected, writes the smallest reviewable workflow diff, and refuses to call the repair verified until the output hashes agree.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#demo">
+              Run the 60-second demo
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M3 8h9M8 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/>
+              </svg>
+            </a>
+            <a class="text-link" href="showcase/report.html">Open the synthetic report <span aria-hidden="true">↗</span></a>
+          </div>
+          <dl class="fact-strip" aria-label="Current facts">
+            <div><dt>Automated tests</dt><dd>61 passing</dd></div>
+            <div><dt>Verification</dt><dd>build-command</dd></div>
+            <div><dt>Customer revenue</dt><dd>none claimed</dd></div>
+            <div><dt>License / target</dt><dd>MIT · Linux x86_64</dd></div>
+          </dl>
+        </div>
+
+        <div class="hero-exhibit">
+          <div class="exhibit-label"><span>Exhibit A</span><span>Controlled PATH emulation</span></div>
+          <div class="terminal">
+            <div class="terminal-bar">
+              <span class="terminal-title">vestigium / demo</span>
+              <span>no system packages removed</span>
+            </div>
+<pre><code><span class="t-comment"># source: temp PATH with a real rsync binary</span>
+<span class="t-prompt">$</span> vestigium capture --role source --out old.json \
+    -- bash site/build.sh
+<span class="t-ok">exit 0</span>  <span class="t-dim">role=source  duration=70ms</span>
+
+<span class="t-comment"># target: same command, same inputs, no rsync on PATH</span>
+<span class="t-prompt">$</span> vestigium capture --role target --out new.json \
+    -- bash site/build.sh
+<span class="t-fail">exit 127</span> <span class="t-dim">role=target  duration=29ms</span>
+<span class="t-fail">MISSING_EXECUTABLE:rsync</span>
+
+<span class="t-prompt">$</span> vestigium compare old.json new.json --out migration
+verdict       <span class="t-warn">migration-candidate</span>
+findings      <span class="t-warn">1</span>  RM-MISSING-EXECUTABLE [suspected]
+non-findings <span class="t-dim">3</span>  TOOL_PROBED_NOT_USED
+outputs       source: <span class="t-ok">2 files</span> / target: <span class="t-fail">not built</span>
+
+<span class="t-prompt">$</span> vestigium verify migration fixed.json \
+    --patch candidate.patch --out final
+verification  <span class="t-ok">PASS</span>
+level         <span class="t-warn">build-command</span>
+hosted badge  <span class="t-dim">NO</span>  <span class="t-dim">(not an actual hosted-runner run)</span></code></pre>
+          </div>
+          <p class="exhibit-caption">Raw stderr is not stored. Command arguments are redacted. The finished report is one offline HTML file with its own content hashes.</p>
+        </div>
+      </div>
+      <div class="shell ticker" aria-hidden="true">ONE JOB · ONE REPOSITORY · ONE IMAGE PAIR · ONE PATCH REVISION · OFFLINE REPORT</div>
+    </section>
+
+    <section class="band" id="failure" aria-labelledby="failure-title">
+      <div class="shell split">
+        <div class="section-rail">
+          <p class="section-num">01 / Diagnosis</p>
+          <h2 id="failure-title">The failure has four faces.</h2>
+          <p class="section-deck">The first missing name in a log is not the diagnosis. Vestigium keeps these cases apart before it recommends any change.</p>
+        </div>
+        <div class="case-grid">
+          <article class="case">
+            <div class="case-top"><span class="case-no">Case 01</span><span class="rule amber">RM-MISSING-EXECUTABLE</span></div>
+            <h3>The executable is absent.</h3>
+            <p>Source resolves <code>rsync</code>; target exits 127 with <code>MISSING_EXECUTABLE:rsync</code>. Package state is not guessed when <code>dpkg-query</code> is unavailable.</p>
+            <p class="case-foot"><span class="mark amber" aria-hidden="true">!</span><span>Only case that can become an automatic setup-step candidate. State: <strong>suspected</strong> until verified.</span></p>
+          </article>
+          <article class="case">
+            <div class="case-top"><span class="case-no">Case 02</span><span class="rule amber">RM-PATH-MISMATCH</span></div>
+            <h3>The package is installed; PATH differs.</h3>
+            <p><code>dpkg-query</code> reports the package installed while the executable does not resolve on the captured PATH. Vestigium explains resolution first.</p>
+            <p class="case-foot"><span class="mark amber" aria-hidden="true">!</span><span>No automatic install patch. Installing an already-installed package would not fix PATH.</span></p>
+          </article>
+          <article class="case">
+            <div class="case-top"><span class="case-no">Case 03</span><span class="rule amber">RM-INTERPRETER-MISMATCH</span></div>
+            <h3>The launcher or interpreter is wrong.</h3>
+            <p>For <code>pip3</code>, Vestigium compares the launcher with <code>python3 -m pip</code>. A missing launcher alone never prescribes a system Python change.</p>
+            <p class="case-foot"><span class="mark amber" aria-hidden="true">!</span><span>Reported as an interpreter/module finding, not a package install.</span></p>
+          </article>
+          <article class="case">
+            <div class="case-top"><span class="case-no">Case 04</span><span class="rule green">RM-OUTPUT-MISMATCH</span></div>
+            <h3>Exit 0, but a different site.</h3>
+            <p>Both builds succeed while declared output SHA-256 checksums differ. Empty output directories are rejected as a repair.</p>
+            <p class="case-foot"><span class="mark green" aria-hidden="true">=</span><span>Exact checksums by default. Any normalized or excluded field must be named in the report.</span></p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="proof" aria-labelledby="proof-title">
+      <div class="shell split">
+        <div class="section-rail">
+          <p class="section-num">02 / Verification</p>
+          <h2 id="proof-title">A green build is not proof.</h2>
+          <p class="section-deck">Exit 0 only says the process stopped politely. The output contract is separate, and evidence states stay explicit.</p>
+          <dl class="state-list" aria-label="Evidence states">
+            <div><dt><code>observed</code></dt><dd>A direct fact: exit 127, unresolved tool, different hash, empty file list.</dd></div>
+            <div><dt><code>suspected</code></dt><dd>Source passed, target failed consistently with a missing allowlisted tool. No repair has passed yet.</dd></div>
+            <div><dt><code>confirmed-on-target</code></dt><dd>Set by <code>verify</code> only after every baseline, command, image, output and setup-delta check passes for a single fix.</dd></div>
+            <div><dt><code>unresolved</code></dt><dd>Missing or inconsistent evidence. The comparison stops or asks for a different capture.</dd></div>
+            <div><dt><code>unsupported</code></dt><dd>Outside the v1 allowlist or supported workflow shape.</dd></div>
+          </dl>
+        </div>
+
         <div>
-          <p class="eyebrow">Local CLI · Linux x86_64 · v0.1.0</p>
-          <h1>Trace the build.<br><span>Prove the move.</span></h1>
-          <p class="lead">Vestigium captures the same GitHub Actions Linux build on a source runner and a target runner, explains what actually changed, proposes the smallest reviewable workflow patch, and verifies the repair against exact output checksums.</p>
-          <div class="cta-row">
-            <a class="btn primary" href="https://github.com/RavaniRoshan/vestigium" rel="noopener">View on GitHub</a>
-            <a class="btn secondary" href="showcase/report.html">Open the example report</a>
-            <a class="btn ghost" href="https://github.com/RavaniRoshan/vestigium/blob/main/docs/pilot.md" rel="noopener">Read the pilot offer →</a>
+          <div class="proof-panel">
+            <div class="proof-head"><span>Verification ledger</span><span>verification_level: build-command</span></div>
+            <div class="table-wrap" tabindex="0" role="region" aria-label="Verification ledger table (scrolls horizontally on small screens)">
+              <table class="ledger">
+                <caption class="sr-only">Checks required by vestigium verify and the demo results</caption>
+                <thead>
+                  <tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Evidence</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row"><code>source_passed</code></th><td data-label="Result"><span class="verdict ok">PASS</span></td><td data-label="Evidence">source exit 0</td></tr>
+                  <tr><th scope="row"><code>target_failed</code></th><td data-label="Result"><span class="verdict ok">PASS</span></td><td data-label="Evidence">target exit 127</td></tr>
+                  <tr><th scope="row"><code>repaired_passed</code></th><td data-label="Result"><span class="verdict ok">PASS</span></td><td data-label="Evidence">repaired exit 0</td></tr>
+                  <tr><th scope="row"><code>common_build_input_digest</code></th><td data-label="Result"><span class="verdict ok">PASS</span></td><td data-label="Evidence">source = target = repaired</td></tr>
+                  <tr><th scope="row"><code>same_command</code></th><td data-label="Result"><span class="verdict ok">PASS</span></td><td data-label="Evidence"><code>bash site/build.sh</code> × 3</td></tr>
+                  <tr><th scope="row"><code>image_identity_target_repaired</code></th><td data-label="Result"><span class="verdict ok">PASS</span></td><td data-label="Evidence">same known image id + runner kind</td></tr>
+                  <tr><th scope="row"><code>outputs_equivalent</code></th><td data-label="Result"><span class="verdict ok">PASS</span></td><td data-label="Evidence">2 files · exact SHA-256</td></tr>
+                  <tr><th scope="row"><code>patch_matches_declared_change</code></th><td data-label="Result"><span class="verdict ok">PASS</span></td><td data-label="Evidence"><code>runs-on</code> + allowlisted setup only</td></tr>
+                  <tr><th scope="row"><code>setup_delta_for_candidate_patch</code></th><td data-label="Result"><span class="verdict ok">PASS</span></td><td data-label="Evidence"><code>rsync</code>: false → true</td></tr>
+                  <tr><th scope="row"><code>actual_hosted_runner_badge</code></th><td data-label="Result"><span class="verdict neutral">NO</span></td><td data-label="Evidence">emulation cannot earn hosted-runner badge</td></tr>
+                  <tr><th scope="row"><code>workflow_verification</code></th><td data-label="Result"><span class="verdict warn">NOT PERFORMED</span></td><td data-label="Evidence">a real Actions run needs separate approval</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
-          <ul class="trust">
-            <li>61 automated tests passing locally</li>
-            <li>No hosted service; reports are offline HTML</li>
-            <li>Raw logs off by default</li>
-            <li>No customer has paid; $350 pilot is an experiment</li>
-          </ul>
-        </div>
 
-        <div class="terminal" aria-label="Terminal demo">
-          <div class="terminal-bar"><span class="dot a"></span><span class="dot b"></span><span class="dot c"></span> vestigium / local demo</div>
-<pre><span class="prompt">$</span> git clone https://github.com/RavaniRoshan/vestigium
-<span class="prompt">$</span> cd vestigium
-<span class="prompt">$</span> make bootstrap <span class="dim">&amp;&amp;</span> make check <span class="dim">&amp;&amp;</span> make demo
+          <div class="reject-note">
+            <div class="reject-head">
+              <span class="verdict fail">FAIL · exit 4</span>
+              <span>Exit 0 with an empty output directory is still rejected.</span>
+            </div>
+<pre>$ vestigium verify migration fixed-empty.json --patch candidate.patch --out final
+Verification: FAIL
+[FAIL] declared_outputs_present: a declared output is missing or empty; an empty output directory cannot earn a repair
+[FAIL] outputs_equivalent: repaired declared output 'site/dist' is empty (file_count=0)</pre>
+          </div>
 
-<span class="dim">== 2. source capture (controlled PATH containing real rsync) ==</span>
-Captured source run ...: <span class="ok">exit=0</span>, role=source
-
-<span class="dim">== 3. target capture (controlled PATH without rsync; emulated) ==</span>
-Captured target run ...: <span class="bad">exit=127</span>, role=target
-Selected diagnostics: MISSING_EXECUTABLE:rsync
-
-<span class="dim">== 4. compare ==</span>
-Comparison verdict: <span class="ok">migration-candidate</span>
-Findings: 1
-Non-findings: 3
-
-<span class="dim">== 5. propose: plain-text diff ==</span>
--    runs-on: ubuntu-22.04
-<span class="add">+    runs-on: ubuntu-26.04</span>
-<span class="add">+      - name: Ensure rsync is available</span>
-<span class="add">+        run: |</span>
-<span class="add">+          sudo apt-get update</span>
-<span class="add">+          sudo apt-get install -y --no-install-recommends rsync</span>
-
-<span class="dim">== 8. verify ==</span>
-Verification: <span class="ok">PASS</span>
-Verification level: <span class="warn">build-command</span>
-Hosted-runner badge: <span class="warn">NO (build-command evidence only)</span></pre>
+          <div class="hash-strip" aria-label="Observed output checksums">
+            <div class="hash-item"><span>site/dist/app.css · source = repaired</span><code>bf11294f977c72a424a20dcaf5a4a30edae2f1744d876418a561a2fa6852ee55</code></div>
+            <div class="hash-item"><span>site/dist/index.html · source = repaired</span><code>8f8c892473b8b9326a6a74f061d8a84860afcd9f9f6a67b755b074034d4ebb47</code></div>
+          </div>
         </div>
       </div>
+    </section>
 
-      <section id="problem">
-        <div class="section-head">
-          <p class="kicker">The problem</p>
-          <h2>A red build is not one problem. A green build is not proof.</h2>
-          <p class="lead">A runner migration can fail for four different reasons. Vestigium keeps them separate instead of blaming the first missing name in the log.</p>
+    <section class="band" id="patch" aria-labelledby="patch-title">
+      <div class="shell split">
+        <div class="section-rail">
+          <p class="section-num">03 / Patch</p>
+          <h2 id="patch-title">The diff is the deliverable.</h2>
+          <p class="section-deck">A migration patch should be boring enough to review in a meeting. No YAML reserialization. No unrelated job churn.</p>
+          <ol class="patch-rules">
+            <li><strong>Two edits only.</strong> A literal <code>runs-on</code> change and one allowlisted setup block before the selected build step.</li>
+            <li><strong>Proven applicable.</strong> <code>git apply --check</code> in a clean temporary copy, then apply, reparse and assert only intended steps changed.</li>
+            <li><strong>Idempotent and non-destructive.</strong> A second proposal is empty; the user’s working tree is untouched by default.</li>
+            <li><strong>Reviewable alternative.</strong> <code>--fix image</code> keeps the package step out of YAML and emits a reviewed <code>image-recipe.sh</code> instead.</li>
+          </ol>
         </div>
-        <div class="grid-4">
-          <article class="card case">
-            <span class="tag">CASE 1 · RM-MISSING-EXECUTABLE</span>
-            <h3>The executable is missing</h3>
-            <p><strong>Observed:</strong> source resolves <code>rsync</code>, target emits <code>MISSING_EXECUTABLE:rsync</code> and exits 127. <strong>State:</strong> suspected until a repaired run passes with equal outputs.</p>
-          </article>
-          <article class="card case warn">
-            <span class="tag">CASE 2 · RM-PATH-MISMATCH</span>
-            <h3>The package is installed, PATH differs</h3>
-            <p><strong>Observed:</strong> <code>dpkg-query</code> reports the package installed while the executable does not resolve. Vestigium explains resolution first and refuses an automatic install patch.</p>
-          </article>
-          <article class="card case warn">
-            <span class="tag">CASE 3 · RM-INTERPRETER-MISMATCH</span>
-            <h3>The launcher or interpreter is wrong</h3>
-            <p><strong>Observed:</strong> <code>pip3</code> is missing but <code>python3 -m pip</code> works. A missing launcher alone never prescribes changing the system Python.</p>
-          </article>
-          <article class="card case good">
-            <span class="tag">CASE 4 · RM-OUTPUT-MISMATCH</span>
-            <h3>Exit 0, but a different site</h3>
-            <p><strong>Observed:</strong> builds succeed while output SHA-256 checksums differ. Exact checksums are required by default; exclusions must be named and appear in the report.</p>
-          </article>
-        </div>
-      </section>
 
-      <section id="how">
-        <div class="section-head">
-          <p class="kicker">The workflow</p>
-          <h2>Capture. Compare. Propose. Prove.</h2>
-          <p class="lead">Every build command is explicit. Vestigium never executes workflow YAML.</p>
+        <div class="diff-panel">
+          <div class="diff-head"><span>candidate.patch</span><span>sha256 97156317…</span></div>
+<pre class="diff" aria-label="Candidate workflow patch"><span class="dl"><span class="ln">01</span><span class="dmeta">diff --git a/.github/workflows/pages.yml b/.github/workflows/pages.yml</span></span>
+<span class="dl"><span class="ln">02</span><span class="dmeta">--- a/.github/workflows/pages.yml</span></span>
+<span class="dl"><span class="ln">03</span><span class="dmeta">+++ b/.github/workflows/pages.yml</span></span>
+<span class="dl"><span class="ln">04</span><span class="dhunk">@@ -11,7 +11,7 @@</span></span>
+<span class="dl"><span class="ln">05</span><span class="dctx"> </span></span>
+<span class="dl"><span class="ln">06</span><span class="dctx"> jobs:</span></span>
+<span class="dl"><span class="ln">07</span><span class="dctx">   deploy:</span></span>
+<span class="dl"><span class="ln">08</span><span class="ddel">-    runs-on: ubuntu-22.04</span></span>
+<span class="dl"><span class="ln">09</span><span class="dadd">+    runs-on: ubuntu-26.04</span></span>
+<span class="dl"><span class="ln">10</span><span class="dctx">     steps:</span></span>
+<span class="dl"><span class="ln">11</span><span class="dctx">       - name: Checkout</span></span>
+<span class="dl"><span class="ln">12</span><span class="dctx">         uses: actions/checkout@v4</span></span>
+<span class="dl"><span class="ln">13</span><span class="dhunk">@@ -21,5 +21,9 @@</span></span>
+<span class="dl"><span class="ln">14</span><span class="dctx">           node-version: 20</span></span>
+<span class="dl"><span class="ln">15</span><span class="dctx">       - name: Configure Pages</span></span>
+<span class="dl"><span class="ln">16</span><span class="dctx">         uses: actions/configure-pages@v5</span></span>
+<span class="dl"><span class="ln">17</span><span class="dadd">+      - name: Ensure rsync is available</span></span>
+<span class="dl"><span class="ln">18</span><span class="dadd">+        run: |</span></span>
+<span class="dl"><span class="ln">19</span><span class="dadd">+          sudo apt-get update</span></span>
+<span class="dl"><span class="ln">20</span><span class="dadd">+          sudo apt-get install -y --no-install-recommends rsync</span></span>
+<span class="dl"><span class="ln">21</span><span class="dctx">       - name: Build site</span></span>
+<span class="dl"><span class="ln">22</span><span class="dctx">         run: bash site/build.sh</span></span></pre>
         </div>
-        <div class="flow">
-          <article class="card step">
-            <h3>Capture source and target</h3>
-            <p>Run only the argv after <code>--</code>. Output is bounded at 256 KiB per stream, the child runs in its own process group, SIGINT/SIGTERM cancels the group, and the real exit code is propagated.</p>
-            <pre><span class="prompt">$</span> vestigium capture --role source --out old.json -- bash site/build.sh
-<span class="prompt">$</span> vestigium capture --role target --out new.json -- bash site/build.sh</pre>
-          </article>
-          <article class="card step">
-            <h3>Compare versioned evidence</h3>
-            <p>Pure rules over records identify observed facts, suspected dependencies and explicit non-findings. Dirty revisions, changed commands and mislabeled roles are refused.</p>
-            <pre><span class="prompt">$</span> vestigium compare old.json new.json --out migration
-Comparison verdict: migration-candidate
-Findings: 1 · Non-findings: 3</pre>
-          </article>
-          <article class="card step">
-            <h3>Propose and verify the smallest fix</h3>
-            <p>Edit only the literal <code>runs-on</code> label and one allowlisted setup step. The diff is checked with <code>git apply --check</code> in a clean temp copy; a second proposal is empty; verification requires equivalent non-empty outputs.</p>
-            <pre><span class="prompt">$</span> vestigium propose migration --target ubuntu-26.04 --out candidate.patch
-<span class="prompt">$</span> vestigium verify migration fixed.json --patch candidate.patch --out final
-Verification: PASS · level: build-command</pre>
-          </article>
-        </div>
-      </section>
-
-      <section id="evidence">
-        <div class="section-head">
-          <p class="kicker">Why it is different</p>
-          <h2>Evidence is not inference.</h2>
-          <p class="lead">A dependency is not called confirmed because a package name appeared in a log. The output is designed for a platform lead to review and challenge.</p>
-        </div>
-        <div class="grid-2">
-          <div>
-            <table>
-              <thead><tr><th>State</th><th>What it means</th></tr></thead>
-              <tbody>
-                <tr><td><code>observed</code></td><td>A directly captured fact: exit 127, unresolved tool, package installed/absent/unknown, output hash difference, empty output.</td></tr>
-                <tr><td><code>suspected</code></td><td>Source passed and target failed consistently with an allowlisted missing tool. The patch is a candidate, not a proven fix.</td></tr>
-                <tr><td><code>confirmed-on-target</code></td><td>Set only by <code>verify</code> after all baseline, command, image, output and setup-delta checks pass for a single fix.</td></tr>
-                <tr><td><code>unresolved</code> / <code>unsupported</code></td><td>Missing/inconsistent evidence or a dependency outside the audited allowlist. Missing data stays visible.</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="card">
-            <h3>The report a platform lead receives</h3>
-            <p>Self-contained offline HTML with inline CSS, CSP, no scripts, images, external fonts or hidden requests.</p>
-            <ul>
-              <li>Top row: job, source and target image, verdict, verification level</li>
-              <li>Color-independent status table and command evidence</li>
-              <li>Findings with rule ID, state, observed fact, record pointer, candidate dependency, proposed change and reason</li>
-              <li>Patch with line numbers and exact SHA-256 output comparison</li>
-              <li>Unknowns, copyable local commands and rollback steps</li>
-            </ul>
-            <p><a href="showcase/report.html">Open the synthetic example report →</a></p>
-          </div>
-        </div>
-        <div class="grid-2" style="margin-top:1rem">
-          <div class="card">
-            <h3>What can earn a hosted-runner badge?</h3>
-            <p><strong>Only</strong> a non-synthetic, non-imported capture with GitHub’s own hosted-runner indicators, known equal target/repaired image identity, and all verification checks passing. Emulation, local runs, imported Undertow evidence and operator-set environment values never qualify. Even then, <code>workflow_verification</code> remains <code>not-performed</code>; a real Actions run needs separate approval.</p>
-          </div>
-          <div class="card">
-            <h3>The patch is deliberately boring</h3>
-            <p>Line-based edits preserve comments, indentation, CRLF/LF, unrelated jobs, action versions and permissions. Your working tree is never edited. The manual-only verification workflow is written under the report directory, not <code>.github/workflows/</code>.</p>
-          </div>
-        </div>
-      </section>
-
-      <section id="try">
-        <div class="section-head">
-          <p class="kicker">Try it</p>
-          <h2>60 seconds, offline after bootstrap.</h2>
-          <p class="lead">Requires Linux, Rust 1.85+ (verified 1.99.0), <code>git</code>, <code>rsync</code>, <code>python3</code>, <code>bash</code> and <code>make</code>. The demo is an emulation using temporary executable directories; it does not remove system packages.</p>
-        </div>
-        <div class="terminal">
-          <div class="terminal-bar"><span class="dot a"></span><span class="dot b"></span><span class="dot c"></span> quick start</div>
-<pre><span class="prompt">$</span> git clone https://github.com/RavaniRoshan/vestigium
-<span class="prompt">$</span> cd vestigium
-<span class="prompt">$</span> make bootstrap   <span class="dim"># cargo fetch --locked (network only here)</span>
-<span class="prompt">$</span> make check       <span class="dim"># fmt + clippy + tests + E2E smoke</span>
-<span class="prompt">$</span> make demo        <span class="dim"># fresh local example; prints report path + plain-text diff</span>
-
-<span class="dim"># Release artifact:</span>
-https://github.com/RavaniRoshan/vestigium/releases/tag/v0.1.0
-
-<span class="dim"># Synthetic example report:</span>
-https://ravaniroshan.github.io/vestigium/showcase/report.html</pre>
-        </div>
-      </section>
-
-      <section id="pilot">
-        <div class="section-head">
-          <p class="kicker">The current scope</p>
-          <h2>Free CLI for one job. A small paid pilot for hands-on proof.</h2>
-          <p class="lead">The CLI stays free. If you want help doing and documenting a real migration, the pilot is an experiment with an explicit scope.</p>
-        </div>
-        <div class="grid-3">
-          <article class="card">
-            <h3>Scope</h3>
-            <p><strong>$350 fixed</strong> for up to three related build jobs in one repository, one old/new Linux image pair, and one revision of the patch.</p>
-          </article>
-          <article class="card">
-            <h3>Deliverables</h3>
-            <p>Minimal unified diff, before/after offline report, rerun steps, manual-only verification workflow, and exact rollback instructions.</p>
-          </article>
-          <article class="card">
-            <h3>What is not claimed</h3>
-            <p>No customer has paid, no paid demand is claimed, and real hosted-runner workflow verification is not performed by the CLI. Undertow import is fixture-tested only.</p>
-          </article>
-        </div>
-        <div class="cta-band" style="margin-top:1.2rem">
-          <div>
-            <h2>Have a real runner migration that failed?</h2>
-            <p>Open a pilot request with the repo, commit, job, old/new labels and target environment. No secrets needed.</p>
-          </div>
-          <div class="cta-row" style="margin:0">
-            <a class="btn primary" href="https://github.com/RavaniRoshan/vestigium/issues/new?template=pilot-request.yml" rel="noopener">Request a pilot</a>
-            <a class="btn secondary" href="https://github.com/RavaniRoshan/vestigium/blob/main/docs/pilot.md" rel="noopener">Pilot details</a>
-          </div>
-        </div>
-      </section>
-
-      <div class="callout">
-        <strong>Honest status:</strong> Vestigium v0.1.0 is a working local tool. The demo and test suite run on this machine; a live Undertow export was not available and no actual GitHub-hosted Actions run was performed. Customer demand, pricing and time savings remain unvalidated. The full technical status is in <a href="https://github.com/RavaniRoshan/vestigium/blob/main/STATUS.md" rel="noopener">STATUS.md</a>.
       </div>
-    </main>
+    </section>
 
-    <footer class="site">
-      <span>Vestigium v0.1.0 · MIT licensed · Built by Roshan</span>
-      <span>
-        <a href="https://github.com/RavaniRoshan/vestigium" rel="noopener">GitHub</a> ·
-        <a href="https://github.com/RavaniRoshan/vestigium/blob/main/docs/schema.md" rel="noopener">Schema</a> ·
-        <a href="https://github.com/RavaniRoshan/vestigium/blob/main/docs/decisions.md" rel="noopener">Decisions</a> ·
-        <a href="https://github.com/RavaniRoshan/vestigium/blob/main/docs/marketing/funnel.md" rel="noopener">Marketing plan</a>
-      </span>
-    </footer>
-  </div>
+    <section class="band band-truth" id="truth" aria-labelledby="truth-title">
+      <div class="shell">
+        <div class="truth-head">
+          <p class="section-num">04 / Honest status</p>
+          <h2 id="truth-title">What v0.1 does not claim.</h2>
+        </div>
+        <div class="truth-grid">
+          <article class="truth-card">
+            <span class="stamp">SHIPS LOCALLY</span>
+            <h3>The software runs on this machine.</h3>
+            <p>A Linux x86_64 binary and an offline HTML report. There is no hosted service, no database and no network request at runtime.</p>
+          </article>
+          <article class="truth-card">
+            <span class="stamp amber">FIXTURE ONLY</span>
+            <h3>The Undertow adapter is contract-tested.</h3>
+            <p>Successful exec events, failed opens as clues only, opaque <code>ext:</code> digests and blocked/truncated exports are tested against a synthetic v1 fixture. A live Undertow export was not available.</p>
+          </article>
+          <article class="truth-card">
+            <span class="stamp red">NOT VALIDATED</span>
+            <h3>No customer has paid.</h3>
+            <p>The $350 pilot is an experiment for up to three related jobs, one repository, one image pair and one patch revision. Paid demand is not claimed.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-demo" id="demo" aria-labelledby="demo-title">
+      <div class="shell demo-grid">
+        <div class="demo-copy">
+          <p class="section-num light">05 / Try it</p>
+          <h2 id="demo-title">Run it before you trust it.</h2>
+          <p class="demo-deck">Linux, Rust 1.85+ (verified 1.99.0), <code>git</code>, <code>rsync</code>, <code>python3</code>, <code>bash</code> and <code>make</code>. Network is needed only for <code>make bootstrap</code>.</p>
+          <div class="demo-actions">
+            <a class="button button-light" href="https://github.com/RavaniRoshan/vestigium/releases/tag/v0.1.0" rel="noopener">Download v0.1.0</a>
+            <a class="button button-outline-light" href="https://github.com/RavaniRoshan/vestigium" rel="noopener">View source</a>
+          </div>
+          <div class="pilot-box" id="pilot">
+            <p class="pilot-kicker">Pilot experiment</p>
+            <p><strong>$350 fixed</strong> for up to three related jobs in one repository, one old/new Linux image pair and one revision of the patch. You get the diff, before/after report, rerun steps and rollback instructions.</p>
+            <p>
+              <a class="text-link light" href="https://github.com/RavaniRoshan/vestigium/issues/new?template=pilot-request.yml" rel="noopener">Request a pilot →</a>
+              <span aria-hidden="true">·</span>
+              <a class="text-link light" href="https://github.com/RavaniRoshan/vestigium/blob/main/docs/pilot.md" rel="noopener">Scope &amp; terms →</a>
+            </p>
+          </div>
+        </div>
+
+        <div class="terminal demo-terminal">
+          <div class="terminal-bar">
+            <span class="terminal-title">your machine / 60 seconds</span>
+            <span>offline after bootstrap</span>
+          </div>
+<pre><code><span class="t-comment"># 1. Clone and run the complete local proof</span>
+<span class="t-prompt">$</span> git clone https://github.com/RavaniRoshan/vestigium
+<span class="t-prompt">$</span> cd vestigium
+<span class="t-prompt">$</span> make bootstrap
+<span class="t-prompt">$</span> make check
+<span class="t-ok">61 passed, 0 failed</span>  <span class="t-dim">+ fmt, clippy -D warnings, E2E smoke</span>
+
+<span class="t-comment"># 2. Fresh emulated rsync demo: prints report path + plain-text diff</span>
+<span class="t-prompt">$</span> make demo
+<span class="t-ok">Vestigium demo report:</span> <span class="t-dim">demo-out/fresh run.XXXXXX/final/report.html</span>
+
+<span class="t-comment"># 3. Read the offline report with no server or network</span>
+<span class="t-prompt">$</span> xdg-open <span class="t-dim">"$REPORT"</span>  <span class="t-comment"># or paste the path into a browser</span></code></pre>
+          <p class="prereq">The demo copies a real <code>rsync</code> binary into a temporary executable directory. It removes no system package.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="faq" aria-labelledby="faq-title">
+      <div class="shell split">
+        <div class="section-rail">
+          <p class="section-num">06 / Questions</p>
+          <h2 id="faq-title">Before you run it.</h2>
+          <p class="section-deck">Short answers to the things engineers ask first.</p>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>Does Vestigium run my GitHub Actions workflow?</summary>
+            <div class="answer"><p>No. It never interprets workflow YAML as instructions to execute. Only the argv after <code>--</code> in <code>vestigium capture</code> is run, and only when you explicitly launch it.</p></div>
+          </details>
+          <details>
+            <summary>Does it need Undertow, ptrace or root?</summary>
+            <div class="answer"><p>The core journey needs none of them. Undertow v1 import is optional and currently contract-tested against a synthetic fixture. The generated workflow setup step uses <code>sudo apt-get</code> only as YAML text; Vestigium itself installs nothing.</p></div>
+          </details>
+          <details>
+            <summary>What happens when the package is installed but PATH differs?</summary>
+            <div class="answer"><p>Vestigium emits <code>RM-PATH-MISMATCH</code>, explains the resolution conflict and refuses an automatic install patch. A missing PATH entry and a missing package are different failures.</p></div>
+          </details>
+          <details>
+            <summary>Is a passing verification the same as a green hosted Actions run?</summary>
+            <div class="answer"><p>No. <code>verify</code> reports build-command evidence and sets <code>workflow_verification</code> to <code>not-performed</code>. Emulation, local, imported, synthetic and operator-only runner claims cannot earn the hosted-runner badge. A real Actions run needs separate approval.</p></div>
+          </details>
+          <details>
+            <summary>Where is my data sent?</summary>
+            <div class="answer"><p>Nowhere. The CLI runs locally, reports are self-contained offline HTML, command arguments are redacted, raw logs are opt-in, and only executable basenames are stored.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="shell">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            <svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true">
+              <rect x="1" y="1" width="26" height="26" rx="2" fill="#0b6b4f"/>
+              <path d="M7 8h14M7 13h10M7 18h14" stroke="#faf7f0" stroke-width="2"/>
+              <circle cx="20.5" cy="13" r="1.7" fill="#ffd166"/>
+            </svg>
+            Vestigium
+          </div>
+          <p>Trace the build. Prove the move.</p>
+          <p>A local Rust CLI for migrating one GitHub Actions Linux build job.</p>
+        </div>
+        <nav aria-label="Footer">
+          <a href="https://github.com/RavaniRoshan/vestigium" rel="noopener">GitHub</a>
+          <a href="https://github.com/RavaniRoshan/vestigium/releases/tag/v0.1.0" rel="noopener">Release v0.1.0</a>
+          <a href="showcase/report.html">Example report</a>
+          <a href="https://github.com/RavaniRoshan/vestigium/blob/main/docs/schema.md" rel="noopener">Schema</a>
+          <a href="https://github.com/RavaniRoshan/vestigium/blob/main/docs/decisions.md" rel="noopener">Decisions</a>
+          <a href="https://github.com/RavaniRoshan/vestigium/blob/main/STATUS.md" rel="noopener">Status</a>
+          <a href="https://github.com/RavaniRoshan/vestigium/blob/main/docs/pilot.md" rel="noopener">Pilot</a>
+        </nav>
+      </div>
+      <div class="footer-legal">
+        <span>MIT · Built by Roshan · No customer has paid; no paid demand is claimed.</span>
+        <span>No scripts. No external fonts. No network requests.</span>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>

@@ -370,7 +370,8 @@ A tradeoff: a tool that is missing on **both** source and target is intentionall
 | [docs/marketing/funnel.md](docs/marketing/funnel.md) | Funnel stages, channel portfolio, cadence, scorecard and offer path |
 | [docs/marketing/positioning.md](docs/marketing/positioning.md) | Positioning canvas: alternatives, unique attributes, beachhead and onlyness statement |
 | [docs/marketing/message-house.md](docs/marketing/message-house.md) | Tagline, pillars, proof points and per-channel angles |
-| [docs/marketing/channel-posts.md](docs/marketing/channel-posts.md) | Ready-to-post copy for Show HN, Reddit, dev.to, LinkedIn and X |
+| [docs/marketing/channel-posts.md](docs/marketing/channel-posts.md) | Ready-to-post copy for Show HN, Reddit, LinkedIn and X |
+| [docs/marketing/devto-blog-post.md](docs/marketing/devto-blog-post.md) | Full publish-ready dev.to tutorial with front matter |
 | [docs/marketing/outreach.md](docs/marketing/outreach.md) | Direct outreach templates, qualification checklist and objection handling |
 | [docs/index.html](docs/index.html) | Static landing page (served by GitHub Pages) |
 | [examples/customer-report/report.html](examples/customer-report/report.html) | Synthetic, visibly labelled example of the offline report |

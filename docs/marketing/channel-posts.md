@@ -162,22 +162,11 @@ Known limitations: Undertow v1 import is fixture-tested only; no live hosted Act
 
 ## 5. dev.to / Hashnode / blog tutorial
 
-**Title:** `Exit 0 isn’t proof: debugging a GitHub Actions ubuntu-22.04 → ubuntu-26.04 migration`
+The complete, publish-ready article is in [`docs/marketing/devto-blog-post.md`](devto-blog-post.md).
 
-**Subtitle:** Four different failures hide behind the same red build log — and one hides behind a green one.
+**Title:** `Exit 0 isn't proof: debugging a GitHub Actions ubuntu-22.04 → ubuntu-26.04 migration`
 
-**Outline with drafted sections:**
-
-1. **The scenario** — A tiny static site runs `bash site/build.sh` on step 4 of a GitHub Actions job. Source: `ubuntu-22.04`. Target: `ubuntu-26.04`. Build script uses `rsync -a --delete "$src/" "$out"/` to copy two files.
-2. **Failure 1: the executable is genuinely missing** — `rsync: command not found`, exit 127. What `vestigium capture --role target` records: `resolved: false`, `package_installed: false` on a normal target (or `null` with gap when `dpkg-query` is absent), `MISSING_EXECUTABLE:rsync`.
-3. **Failure 2: package installed, PATH differs** — `dpkg-query` says installed, executable exists off PATH, `RM-PATH-MISMATCH` explains resolution and refuses automatic install. Include short test excerpt from `tests/acceptance.rs`.
-4. **Failure 3: interpreter vs module** — `pip3` missing but `python3 -m pip --version` works; no system Python change is prescribed. Mention `RM-INTERPRETER-MISMATCH`.
-5. **Failure 4: exit 0, different site** — `RM-OUTPUT-MISMATCH`; exact SHA-256 output checks; empty output cannot be a repair.
-6. **What is safe to change** — `vestigium propose` inserts only allowlisted setup block and changes literal `runs-on`; shows diff; validates in temp copy; second proposal is empty; manual verification workflow stays under report dir.
-7. **How verification stays honest** — list the checks; `build-command` vs `hosted-runner`; emulated/imported/synthetic/operator-only never hosted badge; bundle-only wording.
-8. **Try it** — clone, `make bootstrap && make check && make demo`; links to repo, release, synthetic report and pilot issue template. State no customer has paid and the $350 pilot is an experiment.
-
----
+**Front matter included:** `published: false`, description, tags `githubactions, devops, rust, tutorial`. Publish manually after reviewing links and current release checksum. It includes the full demo transcript, diff, verification gates, limitations and pilot CTA.
 
 ## 6. LinkedIn
 
