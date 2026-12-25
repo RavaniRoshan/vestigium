@@ -563,7 +563,7 @@ function resolvePalette(p?: CnlPaletteName | CnlPaletteInput) {
 // #endregion logic
 
 const CNL_CSS = `
-.cnl-root{--cnl-bg:var(--cnl-day,#f7f7f5);--cnl-ink:#111211;--cnl-mute:#5c5f5b;--cnl-faint:#878a86;--cnl-line:rgba(17,18,17,.1);--cnl-soft:#ebebe8;--cnl-card:#fff;--cnl-card-ink:#151615;--cnl-card-mute:#686b67;--cnl-card-line:rgba(0,0,0,.08);--cnl-card-soft:#f1f1ef;--cnl-dark:#0b0b0c;--cnl-serif:"Instrument Serif","Newsreader","Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--cnl-sans:"Inter","Inter Variable",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--cnl-mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,Consolas,monospace;--cnl-in:24px;--cnl-r:14px;--cnl-sp:1;--cnl-ease:cubic-bezier(.22,1,.36,1);position:relative;background:var(--cnl-bg);color:var(--cnl-ink);font-family:var(--cnl-sans);font-size:15px;line-height:1.5;overflow-x:clip;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;isolation:isolate}
+.cnl-root{--cnl-bg:var(--cnl-day,#f7f7f5);--cnl-ink:#111211;--cnl-mute:#5c5f5b;--cnl-faint:#878a86;--cnl-line:rgba(17,18,17,.1);--cnl-soft:#ebebe8;--cnl-card:#fff;--cnl-card-ink:#151615;--cnl-card-mute:#686b67;--cnl-card-line:rgba(0,0,0,.08);--cnl-card-soft:#f1f1ef;--cnl-dark:#0b0b0c;--cnl-serif:"Liberation Serif","DejaVu Serif",Georgia,"Times New Roman",serif;--cnl-sans:"Liberation Sans","DejaVu Sans",Ubuntu,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--cnl-mono:"JetBrains Mono","DejaVu Sans Mono",ui-monospace,Menlo,Consolas,monospace;--cnl-in:24px;--cnl-r:14px;--cnl-sp:1;--cnl-ease:cubic-bezier(.22,1,.36,1);position:relative;background:var(--cnl-bg);color:var(--cnl-ink);font-family:var(--cnl-sans);font-size:15px;line-height:1.5;overflow-x:clip;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;isolation:isolate}
 .cnl-root[data-scheme=dark],:where(.dark) .cnl-root[data-scheme=auto]{--cnl-bg:var(--cnl-night-bg,#0c0d0d);--cnl-ink:#efeeea;--cnl-mute:#a5a7a2;--cnl-faint:#7d807b;--cnl-line:rgba(255,255,255,.1);--cnl-soft:#1d1f1e;--cnl-card:#151716;--cnl-card-ink:#f0efeb;--cnl-card-mute:#a3a5a0;--cnl-card-line:rgba(255,255,255,.08);--cnl-card-soft:#202221;color-scheme:dark}
 .cnl-root :where(*,*::before,*::after){box-sizing:border-box}
 .cnl-root :where(h1,h2,h3,p,ol,ul,figure,blockquote){margin:0;padding:0}
@@ -1019,7 +1019,9 @@ const CNL_CSS = `
 const useIso = typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect
 
 function useReduced() {
-  const [r, setR] = React.useState(false)
+  const [r, setR] = React.useState(
+    () => typeof window !== "undefined" && !!window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  )
   React.useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return
     const m = window.matchMedia("(prefers-reduced-motion: reduce)")

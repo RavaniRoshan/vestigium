@@ -10,9 +10,9 @@
   --v-good: #176a4d;
   --v-bad: #b4233c;
   --v-warn: #8a5200;
-  --v-serif: "Instrument Serif", "Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-  --v-sans: "Inter", "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --v-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  --v-serif: "Liberation Serif", "DejaVu Serif", Georgia, "Times New Roman", serif;
+  --v-sans: "Liberation Sans", "DejaVu Sans", Ubuntu, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --v-mono: "JetBrains Mono", "DejaVu Sans Mono", ui-monospace, Menlo, Consolas, monospace;
 }
 
 html {
