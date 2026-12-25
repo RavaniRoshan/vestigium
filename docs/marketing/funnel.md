@@ -106,9 +106,9 @@ Use only measured numbers from GitHub, email/DMs, and pilot records.
 - [x] Marketing strategy, message house, channel copy and outreach drafts written.
 - [x] Landing page HTML + showcase report created in `docs/` for GitHub Pages.
 - [x] Pilot-request issue template created.
-- [ ] Enable GitHub Pages and verify URL (repo operation).
-- [ ] Rebuild package after README changes, verify checksums, create GitHub Release v0.1.0 (repo operation).
-- [ ] Set repo description/homepage/topics (repo operation).
+- [x] Enable GitHub Pages and verify URL: https://ravaniroshan.github.io/vestigium/ (HTTP 200, showcase report HTTP 200).
+- [x] Rebuild package after README changes, verify checksums, create GitHub Release v0.1.0: https://github.com/RavaniRoshan/vestigium/releases/tag/v0.1.0
+- [x] Set repo description, homepage (https://ravaniroshan.github.io/vestigium/) and 8 topics (github-actions, rust, cli, devops, ci-cd, ubuntu, migration, software-supply-chain).
 - [ ] Post to external channels (manual; requires Roshan’s accounts).
 - [ ] Send outreach messages (manual).
 - [ ] Conduct customer interviews and record actual timings (not done).

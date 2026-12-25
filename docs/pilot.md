@@ -1,5 +1,7 @@
 # Vestigium pilot proposal
 
+**Request a pilot:** <https://github.com/RavaniRoshan/vestigium/issues/new?template=pilot-request.yml> · **Product page:** <https://ravaniroshan.github.io/vestigium/> · **Example report:** <https://ravaniroshan.github.io/vestigium/showcase/report.html>
+
 This is a product hypothesis for review, not a claim of paid demand. No customer has been contacted, no payment has been received and no pricing has been validated.
 
 ## Proposed scope

@@ -8,6 +8,14 @@
 
 ## What works
 
+**Public distribution (2026-12-25):**
+- Repository: https://github.com/RavaniRoshan/vestigium (public)
+- Landing page: https://ravaniroshan.github.io/vestigium/ (GitHub Pages from `/docs`, HTTP 200 verified)
+- Release: https://github.com/RavaniRoshan/vestigium/releases/tag/v0.1.0 (tarball + two checksum files attached)
+- Synthetic showcase report: https://ravaniroshan.github.io/vestigium/showcase/report.html (HTTP 200 verified)
+- Pilot request funnel: https://github.com/RavaniRoshan/vestigium/issues/new?template=pilot-request.yml
+- External social posting and direct outreach remain manual (not sent).
+
 - [x] Rust package initialized with `Cargo.toml` and pinned `Cargo.lock`.
 - [x] All required modules: `src/cli`, `src/workflow`, `src/capture`, `src/inventory`, `src/evidence`, `src/rules`, `src/patch`, `src/verify`, `src/report` (plus `src/error`, `src/util`).
 - [x] `vestigium init --workflow .github/workflows/pages.yml --job deploy --step 4` resolves the one-based build step, prints resolved name/command before saving `.vestigium/config.json`, and refuses unsupported workflows (matrix, reusable, containers, services, expression/list labels, duplicate keys, anchors).
